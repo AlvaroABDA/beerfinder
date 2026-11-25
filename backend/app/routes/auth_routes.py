@@ -260,6 +260,75 @@ def profile():
     radar_count = sum(1 for p in beer_prefs if p.get('notify_nearby'))
     likes_count = sum(1 for p in beer_prefs if p.get('preference') == 'LIKE')
 
+    # Pasaporte cervecero personal
+    beers_dict = {b['id']: b for b in all_beers}
+    passport_beers = []
+    for p in beer_prefs:
+        pref_val = p.get('preference')
+        is_radar = bool(p.get('notify_nearby'))
+        if pref_val in ('LIKE', 'WISHLIST') or is_radar:
+            b = beers_dict.get(p.get('beer_id'))
+            if b:
+                passport_beers.append({
+                    'id': b['id'],
+                    'name': b.get('name'),
+                    'brewery': b.get('brewery') or '',
+                    'style_name': styles_map.get(b.get('style_id'), b.get('style') or ''),
+                    'abv': b.get('abv'),
+                    'image_url': data_access.resolve_media_url('beers', b.get('image')),
+                    'is_liked': pref_val == 'LIKE',
+                    'is_radar': is_radar,
+                    'is_wishlist': pref_val == 'WISHLIST',
+                    'updated_at': str(p.get('updated_at') or '')
+                })
+
+    # Métricas y niveles de gamificación
+    xp_points = (
+        len(my_venues) * 45 +
+        len(my_brands) * 35 +
+        len(my_beers) * 25 +
+        likes_count * 10 +
+        radar_count * 10 +
+        (len(raw_prefs) * 5) +
+        (25 if user.get('email_verified') else 0)
+    )
+
+    if xp_points < 100:
+        level_name = "Catador Curioso"
+        level_num = 1
+        level_min = 0
+        level_max = 100
+    elif xp_points < 300:
+        level_name = "Explorador de Lúpulo"
+        level_num = 2
+        level_min = 100
+        level_max = 300
+    elif xp_points < 700:
+        level_name = "Maestro Cervecero"
+        level_num = 3
+        level_min = 300
+        level_max = 700
+    else:
+        level_name = "Leyenda Artesana"
+        level_num = 4
+        level_min = 700
+        level_max = 1500
+
+    progress_pct = min(100, max(8, int(((xp_points - level_min) / max(1, (level_max - level_min))) * 100)))
+
+    gamification = {
+        'points': xp_points,
+        'level_num': level_num,
+        'level_name': level_name,
+        'level_min': level_min,
+        'level_max': level_max,
+        'progress_pct': progress_pct,
+        'beers_tried_count': likes_count,
+        'venues_count': len(my_venues),
+        'brands_count': len(my_brands),
+        'beers_created_count': len(my_beers),
+    }
+
     return render_template(
         'profile.html',
         title='Mi Perfil',
@@ -274,6 +343,8 @@ def profile():
         my_claims=my_claims,
         radar_count=radar_count,
         likes_count=likes_count,
+        passport_beers=passport_beers,
+        gamification=gamification,
     )
 
 

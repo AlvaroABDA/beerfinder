@@ -1,356 +1,661 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+    /* =====================================================================
+       Exploración & Descubrimiento Cervecero Minimalista
+       ===================================================================== */
+    .explore-search-wrap {
+        position: relative;
+        margin-bottom: 0.65rem;
+    }
+    .explore-search-input {
+        width: 100%;
+        padding: 0.62rem 0.85rem 0.62rem 2.4rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-pill);
+        color: var(--text-main);
+        font-size: 0.88rem;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .explore-search-input:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+    .explore-search-icon {
+        position: absolute;
+        left: 0.8rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--color-primary);
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+    }
+    .explore-search-clear {
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 1.1rem;
+        display: none;
+        padding: 0.2rem;
+    }
 
-{% if upcoming_events %}
-{% set next_ev = upcoming_events[0] %}
-<div id="top-event-ribbon" class="event-ribbon-wrapper" style="margin-bottom: 0.85rem;">
-    <div class="beer-card event-ribbon-pill" style="--beer-tint: {{ next_ev.style_color or 'var(--color-primary)' }}; display:flex; align-items:center; justify-content:space-between; gap:0.6rem; padding:0.55rem 0.85rem; text-decoration:none; margin: 0; border-radius:var(--radius-button); position:relative; background:var(--bg-panel); border:1px solid var(--border-color); box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-        <a href="{{ url_for('routes.events_list') }}" style="display:flex; align-items:center; gap:0.6rem; min-width:0; flex:1; text-decoration:none; color:inherit;">
-            <span style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--color-primary-soft); color:var(--color-primary); flex-shrink:0; font-size:0.9rem;">
-                📅
-            </span>
-            <div style="min-width:0; line-height:1.25;">
-                <div style="display:flex; align-items:center; gap:0.4rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                    <span class="pill" style="margin:0; font-size:0.65rem; font-weight:800; background:var(--color-primary-soft); color:var(--color-primary); border-color:var(--color-primary); padding:0.1rem 0.4rem; text-transform:uppercase;">
-                        {{ next_ev.event_type_label }}
-                    </span>
-                    <strong style="font-size:0.86rem; color:var(--text-main); font-weight:700; overflow:hidden; text-overflow:ellipsis;">
-                        {{ next_ev.title }}
-                    </strong>
-                    {% if next_ev.has_affinity %}
-                    <span title="Afín a tu paladar" style="font-size:0.75rem; flex-shrink:0;">🎯</span>
-                    {% endif %}
-                </div>
-                <div style="font-size:0.74rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:0.1rem;">
-                    <strong style="color:var(--text-main);">{{ next_ev.venue_name }}</strong> · <span>{{ next_ev.event_date.replace('T', ' ')[:16] }}</span>
-                    {% if next_ev.price and next_ev.price > 0 %}
-                    · <span style="font-weight:700; color:var(--text-main);">{{ "%.2f"|format(next_ev.price) }} €</span>
-                    {% else %}
-                    · <span style="font-weight:700; color:var(--status-ok-fg);">Entrada Libre</span>
-                    {% endif %}
-                </div>
+    /* Píldoras de Categorías y Filtros Rápidos */
+    .explore-filter-scroll {
+        display: flex;
+        gap: 0.4rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        margin-bottom: 0.75rem;
+        scrollbar-width: none;
+    }
+    .explore-filter-scroll::-webkit-scrollbar { display: none; }
+    .explore-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.38rem 0.75rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-pill);
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        font-family: inherit;
+    }
+    .explore-chip:hover {
+        border-color: var(--border-color-active);
+        color: var(--text-main);
+    }
+    .explore-chip.active {
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        border-color: var(--color-primary);
+    }
+
+    /* Banner de Catas / Eventos (Slim) */
+    .cata-ribbon-slim {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.45rem 0.75rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-button);
+        margin-bottom: 0.75rem;
+        font-size: 0.78rem;
+        color: var(--text-main);
+        text-decoration: none;
+    }
+
+    /* Carrusel de Radar Ambiental (Slim) */
+    .radar-carousel-wrap {
+        margin-bottom: 0.85rem;
+        padding: 0.55rem 0.75rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color-active);
+        border-radius: var(--radius-card);
+    }
+    .radar-carousel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.45rem;
+        font-size: 0.76rem;
+        color: var(--color-primary);
+        font-weight: 700;
+    }
+    .radar-carousel-scroll {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .radar-carousel-scroll::-webkit-scrollbar { display: none; }
+    .radar-pill-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.65rem;
+        background: var(--bg-body);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-button);
+        text-decoration: none;
+        color: inherit;
+        white-space: nowrap;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+    }
+
+    /* Tarjeta de Cerveza Slim (Ultra ajustada) */
+    .beer-card-slim {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.55rem 0.75rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-left: 3.5px solid var(--border-color);
+        border-radius: var(--radius-button);
+        margin-bottom: 0.5rem;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .beer-card-slim:hover {
+        border-color: var(--border-color-active);
+        transform: translateY(-1px);
+    }
+    .beer-thumb-slim {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background-color: var(--bg-body);
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid var(--border-color);
+        font-size: 1.1rem;
+        color: var(--color-primary);
+    }
+    .beer-body-slim {
+        flex: 1;
+        min-width: 0;
+    }
+    .beer-line-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        margin-bottom: 0.12rem;
+    }
+    .beer-name-txt {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .beer-match-badge {
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 0.1rem 0.4rem;
+        border-radius: var(--radius-pill);
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .beer-line-sub {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .beer-line-venue {
+        font-size: 0.73rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 0.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    /* Tarjetas de Bares Slim */
+    .venue-card-slim {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.55rem 0.75rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-button);
+        margin-bottom: 0.5rem;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .venue-card-slim:hover {
+        border-color: var(--border-color-active);
+        transform: translateY(-1px);
+    }
+    .venue-icon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: var(--bg-body);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-primary);
+        flex-shrink: 0;
+        border: 1px solid var(--border-color);
+    }
+
+    /* Píldora de BeerMatch Express */
+    .beermatch-pill-cta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.45rem 0.8rem;
+        background: var(--color-primary-soft);
+        border: 1px solid var(--color-primary);
+        border-radius: var(--radius-button);
+        margin-bottom: 0.85rem;
+        text-decoration: none;
+        color: var(--text-main);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+</style>
+
+<div>
+    <!-- 1. PRÓXIMA CATA / EVENTO (SLIM RIBBON) -->
+    {% if upcoming_events %}
+    {% set next_ev = upcoming_events[0] %}
+    <div id="top-event-ribbon" class="cata-ribbon-slim event-ribbon-pill">
+        <a href="{{ url_for('routes.events_list') }}" style="display:flex; align-items:center; gap:0.45rem; min-width:0; text-decoration:none; color:inherit; flex:1;">
+            <span style="color:var(--color-primary); font-size:0.9rem;">📅</span>
+            <div style="min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                <strong style="color:var(--text-main);">{{ next_ev.title }}</strong> · 
+                <span style="color:var(--text-secondary);">{{ next_ev.venue_name }}</span>
             </div>
         </a>
-
-        <div style="display:flex; align-items:center; gap:0.4rem; flex-shrink:0;">
-            <a href="{{ url_for('routes.events_list') }}" class="pill" style="margin:0; font-size:0.72rem; font-weight:800; background:var(--color-primary-soft); color:var(--color-primary); border-color:var(--color-primary); padding:0.22rem 0.55rem; text-decoration:none;">
-                {% if upcoming_events|length > 1 %}
-                    {{ upcoming_events|length }} Catas →
-                {% else %}
-                    Ver cata →
-                {% endif %}
+        <div style="display:flex; align-items:center; gap:0.35rem; flex-shrink:0;">
+            <a href="{{ url_for('routes.events_list') }}" style="font-size:0.74rem; font-weight:700; color:var(--color-primary); text-decoration:none;">
+                Catas →
             </a>
-            <button type="button" id="dismiss-event-ribbon-btn" aria-label="Cerrar aviso de catas" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer; font-size:1.15rem; line-height:1; padding:0.2rem 0.35rem; display:inline-flex; align-items:center; justify-content:center; border-radius:4px;" title="Descartar por ahora">
-                &times;
-            </button>
+            <button type="button" id="dismiss-event-ribbon-btn" aria-label="Cerrar aviso" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer; font-size:1.1rem; line-height:1; padding:0 0.2rem;">&times;</button>
         </div>
     </div>
-</div>
-<script>
-(function() {
-    try {
-        var ribbon = document.getElementById('top-event-ribbon');
-        if (ribbon && sessionStorage.getItem('dismissed_event_ribbon_v1') === '1') {
-            ribbon.style.display = 'none';
-        }
-        var btn = document.getElementById('dismiss-event-ribbon-btn');
-        if (btn && ribbon) {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                sessionStorage.setItem('dismissed_event_ribbon_v1', '1');
+    <script>
+    (function() {
+        try {
+            var ribbon = document.getElementById('top-event-ribbon');
+            if (ribbon && sessionStorage.getItem('dismissed_event_ribbon_v1') === '1') {
                 ribbon.style.display = 'none';
-            });
-        }
-    } catch(e) {}
-})();
-</script>
-{% endif %}
+            }
+            var btn = document.getElementById('dismiss-event-ribbon-btn');
+            if (btn && ribbon) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    sessionStorage.setItem('dismissed_event_ribbon_v1', '1');
+                    ribbon.style.display = 'none';
+                });
+            }
+        } catch(e) {}
+    })();
+    </script>
+    {% endif %}
 
-{% if not session.get('user_id') %}
-<div class="surface-feature" style="padding: 0.95rem 1.1rem; margin-bottom: 0.85rem;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem;">
-        <div>
-            <h4 style="margin:0 0 0.2rem 0; font-size:0.94rem; color:var(--text-main); display:flex; align-items:center; gap:0.4rem;">
-                {{ icon('sparkles', 'icon-sm') }} Descubre qué cervezas van contigo
-            </h4>
-            <p style="margin:0; font-size:0.8rem; color:var(--text-secondary);">Entra para entrenar tu paladar y detectar tus cervezas favoritas cerca.</p>
-        </div>
-        <a href="{{ url_for('routes.login') }}" class="btn" style="width:auto; padding:0.45rem 0.95rem; font-size:0.82rem; flex-shrink:0;">Entrar</a>
+    <!-- 2. BUSCADOR INTEGRADO EN VIVO -->
+    <div class="explore-search-wrap">
+        <span class="explore-search-icon">{{ icon('search', 'icon-sm') }}</span>
+        <input type="text" id="live-search-input" class="explore-search-input" placeholder="Buscar cerveza, estilo o bar cercano..." autocomplete="off">
+        <button type="button" id="live-search-clear" class="explore-search-clear" onclick="clearLiveSearch()">&times;</button>
     </div>
-</div>
-{% endif %}
 
-<div style="margin-bottom: 0.6rem;">
-    <h2 style="margin: 0 0 0.8rem 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.4px;">¿Qué te apetece hoy?
-    </h2>
-
-    <form action="{{ url_for('routes.beers_list') }}" method="GET" class="search-bar" style="margin-bottom: 0.8rem;">
-        <span style="color: var(--color-primary); display:flex; margin-right: 0.3rem;">{{ icon('search', 'icon-sm')
-            }}</span>
-        <input type="text" name="q" placeholder="Buscar cerveza, estilo, marca..." required>
-    </form>
-
-    <div class="quick-category-scroll">
-        <a href="{{ url_for('routes.beers_list') }}" class="quick-chip active">{{ icon('search', 'icon-sm') }} Todas</a>
-        <a href="{{ url_for('routes.events_list') }}" class="quick-chip">{{ icon('calendar', 'icon-sm') }} Catas</a>
-        <a href="{{ url_for('routes.map_view') }}" class="quick-chip">{{ icon('map-pin', 'icon-sm') }} Bares cerca</a>
-        <a href="{{ url_for('routes.beers_list', q='IPA') }}" class="quick-chip">{{ icon('hop', 'icon-sm') }} IPAs</a>
-        <a href="{{ url_for('routes.beers_list', q='Lager') }}" class="quick-chip">{{ icon('beer', 'icon-sm') }} Lager</a>
-        <a href="{{ url_for('routes.beers_list', q='Stout') }}" class="quick-chip">{{ icon('moon', 'icon-sm') }} Stouts</a>
-        <a href="{{ url_for('routes.beers_list', q='Sour') }}" class="quick-chip">{{ icon('citrus', 'icon-sm') }} Sours</a>
-    </div>
-</div>
-
-<!-- AMBIENT RADAR (Variante B): cero ruido si está vacío; aparece solo cuando una cerveza buscada está pinchada cerca -->
-<div id="radar-live-section" style="display:none; margin-bottom: 1.4rem;">
-    <div class="surface-radar">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
-            <div style="display:flex; align-items:center; gap:0.45rem; color:var(--color-primary);">
-                {{ icon('radar', 'icon-sm') }}
-                <strong style="font-size:0.9rem; letter-spacing:0.2px;">EN TU RADAR AHORA MISMO</strong>
-            </div>
-            <a href="{{ url_for('beermatch.history_view') }}?tab=radar" style="font-size:0.78rem; color:var(--color-primary); font-weight:700;">Gestionar →</a>
-        </div>
-        <div id="radar-live-list" style="display:flex; flex-direction:column; gap:0.55rem;"></div>
-    </div>
-</div>
-
-{% if session.get('user_id') %}
-<div class="surface-feature">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
-        <div style="display:flex; align-items:center; gap:0.5rem;">
-            <span style="color:var(--color-primary); display:inline-flex;">{{ icon('hop') }}</span>
-            <h3 style="margin:0; font-size:1.08rem;">BeerMatch</h3>
-        </div>
-        <span class="pill" style="margin:0; background:rgba(128, 128, 128, 0.14); color:var(--text-main); border-color:var(--border-color); font-size:12px;">Paladar &amp; Radar</span>
-    </div>
-    <p style="font-size:0.84rem; color:var(--text-secondary); margin:0 0 0.95rem 0;">Define qué te gusta, qué descartas o qué quieres probar cuando salga cerca.</p>
-    <div style="display:flex; gap:0.75rem;">
-        <a href="{{ url_for('beermatch.swipe_view') }}" class="btn" style="flex:1;">
-            {{ icon('heart', 'icon-sm') }} Jugar Match
+    <!-- 3. FILTROS RÁPIDOS / CHIPS HORIZONTALES -->
+    <div class="explore-filter-scroll">
+        <button type="button" class="explore-chip active" data-filter="all" onclick="setQuickFilter('all', this)">
+            {{ icon('sparkles', 'icon-sm') }} Para ti
+        </button>
+        <button type="button" class="explore-chip" id="chip-radar-toggle" style="display:none;" data-filter="radar" onclick="setQuickFilter('radar', this)">
+            {{ icon('radar', 'icon-sm') }} En radar (<span id="radar-badge-count">0</span>)
+        </button>
+        <button type="button" class="explore-chip" data-filter="venues" onclick="setQuickFilter('venues', this)">
+            {{ icon('store', 'icon-sm') }} Bares cerca
+        </button>
+        <a href="{{ url_for('routes.events_list') }}" class="explore-chip">
+            {{ icon('calendar', 'icon-sm') }} Catas
         </a>
-        <a href="{{ url_for('beermatch.history_view') }}" class="btn btn-outline" style="flex:1;">
-            {{ icon('radar', 'icon-sm') }} Mis Cervezas
-        </a>
+        <button type="button" class="explore-chip" data-filter="IPA" onclick="setQuickFilter('IPA', this)">
+            {{ icon('hop', 'icon-sm') }} IPAs
+        </button>
+        <button type="button" class="explore-chip" data-filter="Lager" onclick="setQuickFilter('Lager', this)">
+            {{ icon('beer', 'icon-sm') }} Lagers
+        </button>
+        <button type="button" class="explore-chip" data-filter="Stout" onclick="setQuickFilter('Stout', this)">
+            {{ icon('moon', 'icon-sm') }} Stouts
+        </button>
+        <button type="button" class="explore-chip" data-filter="Sour" onclick="setQuickFilter('Sour', this)">
+            {{ icon('citrus', 'icon-sm') }} Sours
+        </button>
     </div>
-</div>
-{% endif %}
 
-
-<div class="section-title">
-    <span>{{ icon('beer') }} DESCUBRE PARA TI</span>
-    <a href="{{ url_for('routes.beers_list') }}">Ver todas →</a>
-</div>
-
-<div id="discover-location-hint" style="display:none; font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.85rem; padding:0.65rem 0.85rem; background:var(--bg-panel); border-radius:var(--radius-button); border:1px solid var(--border-color);">
-    {{ icon('map-pin', 'icon-sm') }} <strong>Activa tu ubicación</strong> para priorizar cervezas disponibles cerca de ti.
-</div>
-
-<div id="discover-feed">
-    <div id="discover-loading" style="text-align:center; color:var(--text-secondary); padding:1.5rem 0;">
-        <span style="color:var(--color-primary); display:inline-flex; margin-bottom:0.35rem;">{{ icon('clock', 'icon-lg') }}</span><br>
-        <span style="font-size:0.9rem;">Buscando cervezas afines...</span>
-    </div>
-</div>
-
-<div class="section-title">
-    <span>{{ icon('map-pin') }} CERCA DE TI</span>
-    <a href="{{ url_for('routes.map_view') }}">Ver mapa →</a>
-</div>
-
-<div id="nearby-venues-container">
-{% for venue in venues %}
-<a href="{{ url_for('routes.venue_view', id=venue.id) }}" class="venue-card">
-    <div class="card-header">
-        <div class="card-img">{{ icon('store') }}</div>
-        <div class="card-info">
-            <h3 class="card-title">{{ venue.name }}</h3>
-            <p class="card-subtitle" style="display:flex; align-items:center; gap:0.3rem;">{{ icon('map-pin', 'icon-sm') }} {{ venue.address }}, {{ venue.city }}</p>
-            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.3rem;">
-                <span class="status status-green"><span class="status-dot"></span> Ver pizarra</span>
-            </div>
+    <!-- 4. CARRUSEL DE RADAR AMBIENTAL (Solo si hay coincidencias de radar cerca) -->
+    <div id="radar-live-section" class="radar-carousel-wrap" style="display:none;">
+        <div class="radar-carousel-head">
+            <span style="display:inline-flex; align-items:center; gap:0.35rem;">
+                {{ icon('radar', 'icon-sm') }} EN TU RADAR AHORA MISMO
+            </span>
+            <a href="{{ url_for('routes.profile') }}" style="font-size:0.74rem; color:var(--color-primary); text-decoration:none;">Gestionar →</a>
         </div>
+        <div id="radar-live-scroll" class="radar-carousel-scroll"></div>
+    </div>
+
+    <!-- 5. ACCESO RÁPIDO BEERMATCH EXPRESS (Sutil, 1 sola línea) -->
+    {% if session.get('user_id') %}
+    <a href="{{ url_for('beermatch.swipe_view') }}" class="beermatch-pill-cta">
+        <span style="display:inline-flex; align-items:center; gap:0.4rem;">
+            {{ icon('sparkles', 'icon-sm') }} ¿Indeciso qué pedir? Jugar a BeerMatch
+        </span>
+        <span style="color:var(--color-primary);">›</span>
     </a>
-    {% else %}
-    <p style="color:var(--text-secondary); font-size:0.9rem;">No hay establecimientos cercanos.</p>
-    {% endfor %}
-</div>
+    {% endif %}
 
-<script>
-(function() {
-    function renderRadarHit(hit) {
-        const distBadge = hit.walking_str
-            ? `<span class="walk-badge">${lucideSvg('footprints', 'icon-sm')} ${escapeHtml(hit.walking_str)}${hit.distance_str ? ' · ' + escapeHtml(hit.distance_str) : ''}</span>`
-            : (hit.distance_str ? `<span class="walk-badge">${lucideSvg('map-pin', 'icon-sm')} ${escapeHtml(hit.distance_str)}</span>` : '');
-        const kindIcon = hit.radar_kind === 'LIKE' ? lucideSvg('heart', 'icon-sm') : lucideSvg('radar', 'icon-sm');
-        return `<a href="${hit.venue_url}" class="radar-hit-row">
-            <div style="min-width:0;">
-                <div style="font-weight:700; font-size:0.92rem; color:var(--text-main); display:flex; align-items:center; gap:0.4rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                    <span style="color:var(--color-primary); display:inline-flex;">${kindIcon}</span>
-                    <span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(hit.beer_name)}</span>
-                </div>
-                <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.15rem;">
-                    Disponible en <strong style="color:var(--color-primary);">${escapeHtml(hit.venue_name)}</strong>
-                </div>
-            </div>
-            <div style="flex-shrink:0;">${distBadge || '<span class="walk-badge">Ver bar →</span>'}</div>
-        </a>`;
-        }
+    <!-- 6. FEED PRINCIPAL UNIFICADO -->
+    <div id="feed-section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+        <span id="feed-title-txt" style="font-size:0.88rem; font-weight:800; color:var(--text-main); display:inline-flex; align-items:center; gap:0.35rem; letter-spacing:0.2px;">
+            {{ icon('beer', 'icon-sm') }} RECOMENDADAS PARA TI
+        </span>
+        <span id="feed-count-txt" style="font-size:0.75rem; color:var(--text-secondary);"></span>
+    </div>
 
-    function renderDiscoverCard(item) {
-        const imgStyle = item.image_url
-            ? `background-image:url('${item.image_url}');background-size:cover;background-position:center;`
-            : '';
-        const imgFallback = item.image_url ? '' : lucideSvg('beer', 'icon-lg');
+    <!-- Contenedor del Feed de Cervezas -->
+    <div id="discover-feed">
+        <div id="discover-loading" style="text-align:center; color:var(--text-secondary); padding:1.2rem 0; font-size:0.85rem;">
+            <span style="color:var(--color-primary); display:inline-flex; margin-bottom:0.3rem;">{{ icon('clock', 'icon-lg') }}</span><br>
+            Cargando cervezas afines a tu paladar...
+        </div>
+    </div>
 
-        let walkBadgeHtml = '';
-        if (item.walking_str) {
-            walkBadgeHtml = `<span class="walk-badge">${lucideSvg('footprints', 'icon-sm')} ${escapeHtml(item.walking_str)}${item.distance_str ? ' (' + escapeHtml(item.distance_str) + ')' : ''}</span>`;
-        } else if (item.distance_str) {
-            walkBadgeHtml = `<span class="walk-badge">${lucideSvg('map-pin', 'icon-sm')} ${escapeHtml(item.distance_str)}</span>`;
-        }
-
-            const venueHtml = item.nearest_venue_name
-                ? `<div style="margin:0.35rem 0 0; font-size:0.82rem; color:var(--text-secondary); display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem;">
-                 <span style="display:inline-flex; align-items:center; gap:0.3rem;">${lucideSvg('store', 'icon-sm')} <strong style="color:var(--text-main);">${escapeHtml(item.nearest_venue_name)}</strong></span>
-                 ${walkBadgeHtml}
-               </div>`
-                : '';
-
-        const tagsHtml = (item.tags && item.tags.length)
-            ? `<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.45rem;">
-                 ${item.tags.map(t => {
-                     const isGf = t.toLowerCase().includes('gluten');
-                     if (isGf) {
-                         return `<span style="font-size:0.74rem;padding:0.15rem 0.55rem;border-radius:var(--radius-pill);background:var(--status-ok-bg);border:1px solid var(--status-ok-border);color:var(--status-ok-fg);font-weight:600;display:inline-flex;align-items:center;gap:0.25rem;">🚫🌾 ${escapeHtml(t)}</span>`;
-                     }
-                     return `<span style="font-size:0.74rem;padding:0.15rem 0.55rem;border-radius:var(--radius-pill);background:var(--color-tertiary);border:1px solid var(--border-color);color:var(--text-secondary);">${escapeHtml(t)}</span>`;
-                 }).join('')}
-               </div>`
-                : '';
-
-        const reasonHtml = item.reason
-            ? `<p style="margin:0.35rem 0 0;font-size:0.78rem;color:var(--color-secondary);display:flex;align-items:center;gap:0.3rem;">${lucideSvg('sparkles', 'icon-sm')} <span>${escapeHtml(item.reason)}</span></p>`
-            : '';
-
-            const tintStyle = item.style_color ? `--beer-tint:${item.style_color}; border-left-color:${item.style_color};` : '';
-            return `<a href="${item.view_url}" class="beer-card" style="${tintStyle}">
-            <div class="card-header">
-                <div class="card-img" style="${imgStyle}">${imgFallback}</div>
-                <div class="card-info">
-                    <h3 class="card-title">${escapeHtml(item.name)}</h3>
-                    <p class="card-subtitle">${escapeHtml(item.style)}${item.abv ? ' · ' + escapeHtml(item.abv) + '%' : ''}</p>
-                    ${venueHtml}
-                    ${reasonHtml}
-                    ${tagsHtml}
-                </div>
-            </div>
-        </a>`;
-        }
-
-    function renderVenueCard(v) {
-        let walkBadgeHtml = '';
-        if (v.walking_str) {
-            walkBadgeHtml = `<span class="walk-badge">${lucideSvg('footprints', 'icon-sm')} ${escapeHtml(v.walking_str)}${v.distance_str ? ' (' + escapeHtml(v.distance_str) + ')' : ''}</span>`;
-        } else if (v.distance_str) {
-            walkBadgeHtml = `<span class="walk-badge">${lucideSvg('map-pin', 'icon-sm')} ${escapeHtml(v.distance_str)}</span>`;
-        }
-
-        const radarPill = v.radar_count > 0
-            ? `<span class="walk-badge walk-badge-green">${lucideSvg('radar', 'icon-sm')} ${v.radar_count} de tu radar</span>`
-            : '';
-
-            const availBadge = v.available_count > 0
-                ? `<span class="status status-green"><span class="status-dot"></span> ${v.available_count} disponibles</span>`
-                : `<span class="status status-yellow"><span class="status-dot"></span> Ver carta</span>`;
-
-            return `<a href="${v.view_url}" class="venue-card" style="${v.radar_count > 0 ? 'border-left-color: var(--color-primary);' : ''}">
-            <div class="card-header">
-                <div class="card-img">${lucideSvg('store')}</div>
-                <div class="card-info">
-                    <h3 class="card-title">${escapeHtml(v.name)}</h3>
-                    <p class="card-subtitle" style="display:flex; align-items:center; gap:0.3rem;">
-                        ${lucideSvg('map-pin', 'icon-sm')} ${escapeHtml(v.address ? (v.address + (v.city ? ', ' + v.city : '')) : (v.city || ''))}
-                    </p>
-                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-top:0.35rem;">
-                        ${walkBadgeHtml}
-                        ${radarPill}
-                        ${availBadge}
+    <!-- Contenedor de Bares Cercanos -->
+    <div id="nearby-venues-section" style="margin-top:1.2rem; display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem;">
+            <span style="font-size:0.86rem; font-weight:800; color:var(--text-main); display:inline-flex; align-items:center; gap:0.35rem;">
+                {{ icon('store', 'icon-sm') }} BARES CON VARIEDAD CERCA
+            </span>
+            <a href="{{ url_for('routes.map_view') }}" style="font-size:0.76rem; color:var(--color-primary); text-decoration:none; font-weight:600;">Ver mapa →</a>
+        </div>
+        <div id="nearby-venues-container">
+            {% for venue in venues %}
+            <a href="{{ url_for('routes.venue_view', id=venue.id) }}" class="venue-card-slim">
+                <div class="venue-icon-box">{{ icon('store', 'icon-sm') }}</div>
+                <div style="flex:1; min-width:0;">
+                    <div style="font-size:0.88rem; font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        {{ venue.name }}
+                    </div>
+                    <div style="font-size:0.75rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        {{ venue.address }}, {{ venue.city }}
                     </div>
                 </div>
+                <span class="pill pill-green" style="margin:0; font-size:0.7rem; padding:0.15rem 0.5rem;">Ver grifos</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    let currentLat = null;
+    let currentLon = null;
+    let currentFilter = 'all';
+    let searchDebounceTimer = null;
+    let allDiscoverResults = [];
+    let radarHits = [];
+
+    const searchInput = document.getElementById('live-search-input');
+    const searchClear = document.getElementById('live-search-clear');
+    const feed = document.getElementById('discover-feed');
+    const venuesSection = document.getElementById('nearby-venues-section');
+    const feedTitle = document.getElementById('feed-title-txt');
+
+    function renderRadarHitPill(hit) {
+        const distStr = hit.walking_str || hit.distance_str || '';
+        return `<a href="${hit.venue_url}" class="radar-pill-item">
+            <span style="color:var(--color-primary); font-size:0.85rem;">🎯</span>
+            <div style="min-width:0;">
+                <strong style="color:var(--text-main);">${escapeHtml(hit.beer_name)}</strong>
+                <span style="color:var(--text-secondary); font-size:0.74rem;"> · ${escapeHtml(hit.venue_name)}${distStr ? ' (' + escapeHtml(distStr) + ')' : ''}</span>
+            </div>
+            <span style="color:var(--color-primary); font-size:0.8rem;">›</span>
+        </a>`;
+    }
+
+    function renderBeerSlimCard(item) {
+        const imgStyle = item.image_url ? `background-image:url('${item.image_url}');` : '';
+        const imgFallback = item.image_url ? '' : lucideSvg('beer', 'icon-sm');
+        const tintColor = item.style_color || 'var(--color-primary)';
+        
+        let distBadge = '';
+        if (item.walking_str) {
+            distBadge = ` · ${escapeHtml(item.walking_str)}`;
+        } else if (item.distance_str) {
+            distBadge = ` · ${escapeHtml(item.distance_str)}`;
+        }
+
+        let venueInfo = '';
+        if (item.nearest_venue_name) {
+            venueInfo = `<div class="beer-line-venue">
+                ${lucideSvg('store', 'icon-sm')} <span>${escapeHtml(item.nearest_venue_name)}${distBadge}</span>
+            </div>`;
+        }
+
+        const matchScore = item.score ? Math.round(item.score) : null;
+        const matchBadge = matchScore ? `<span class="beer-match-badge">${matchScore}% afín</span>` : '';
+
+        return `<a href="${item.view_url}" class="beer-card-slim" style="border-left-color:${tintColor};">
+            <div class="beer-thumb-slim" style="${imgStyle}">${imgFallback}</div>
+            <div class="beer-body-slim">
+                <div class="beer-line-title">
+                    <span class="beer-name-txt">${escapeHtml(item.name)}</span>
+                    ${matchBadge}
+                </div>
+                <div class="beer-line-sub">
+                    <span>${escapeHtml(item.style || '')}${item.abv ? ' · ' + escapeHtml(item.abv) + '%' : ''}</span>
+                    ${item.brewery ? ' · <span style="color:var(--text-muted);">' + escapeHtml(item.brewery) + '</span>' : ''}
+                </div>
+                ${venueInfo}
+            </div>
+            <span style="color:var(--text-secondary); font-size:0.85rem; flex-shrink:0;">›</span>
+        </a>`;
+    }
+
+    function renderVenueSlimCard(v) {
+        let distBadge = '';
+        if (v.walking_str) {
+            distBadge = ` · ${escapeHtml(v.walking_str)}`;
+        } else if (v.distance_str) {
+            distBadge = ` · ${escapeHtml(v.distance_str)}`;
+        }
+
+        const radarTag = v.radar_count > 0 
+            ? `<span class="pill pill-amber" style="margin:0; font-size:0.68rem; padding:0.1rem 0.4rem;">${lucideSvg('radar', 'icon-sm')} ${v.radar_count} radar</span>` 
+            : '';
+
+        return `<a href="${v.view_url}" class="venue-card-slim">
+            <div class="venue-icon-box">${lucideSvg('store', 'icon-sm')}</div>
+            <div style="flex:1; min-width:0;">
+                <div style="font-size:0.88rem; font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    ${escapeHtml(v.name)}
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    ${escapeHtml(v.address ? (v.address + (v.city ? ', ' + v.city : '')) : (v.city || ''))}${distBadge}
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.35rem; flex-shrink:0;">
+                ${radarTag}
+                <span class="pill pill-green" style="margin:0; font-size:0.7rem; padding:0.15rem 0.5rem;">Ver grifos</span>
             </div>
         </a>`;
+    }
+
+    function loadDiscover() {
+        let url = '/api/discover';
+        if (currentLat !== null && currentLon !== null) {
+            url += `?lat=${currentLat}&lon=${currentLon}`;
         }
 
-        function loadNearbyVenues(lat, lon) {
-            if (lat === null || lon === null) return;
-            fetch(`/api/nearby_venues?lat=${lat}&lon=${lon}&limit=3`)
-                .then(r => r.json())
-                .then(venues => {
-                    if (!venues || venues.length === 0) return;
-                    const container = document.getElementById('nearby-venues-container');
-                    if (container) {
-                        container.innerHTML = venues.map(renderVenueCard).join('');
+        fetch(url)
+            .then(r => r.json())
+            .then(data => {
+                allDiscoverResults = data.results || [];
+                radarHits = data.radar_hits || [];
+
+                // Render radar
+                const radarSection = document.getElementById('radar-live-section');
+                const radarScroll = document.getElementById('radar-live-scroll');
+                const radarChip = document.getElementById('chip-radar-toggle');
+                const radarCount = document.getElementById('radar-badge-count');
+
+                if (radarHits.length > 0 && radarSection && radarScroll) {
+                    radarScroll.innerHTML = radarHits.map(renderRadarHitPill).join('');
+                    radarSection.style.display = 'block';
+                    if (radarChip && radarCount) {
+                        radarCount.innerText = radarHits.length;
+                        radarChip.style.display = 'inline-flex';
                     }
-                })
-                .catch(() => { });
+                } else if (radarSection) {
+                    radarSection.style.display = 'none';
+                }
+
+                if (currentFilter === 'all' && !searchInput.value.trim()) {
+                    renderCurrentView();
+                }
+            })
+            .catch(() => {
+                feed.innerHTML = '<p style="color:var(--text-secondary); font-size:0.85rem; text-align:center;">No se pudieron cargar las recomendaciones.</p>';
+            });
+    }
+
+    function loadNearbyVenues() {
+        if (currentLat === null || currentLon === null) return;
+        fetch(`/api/nearby_venues?lat=${currentLat}&lon=${currentLon}&limit=4`)
+            .then(r => r.json())
+            .then(venues => {
+                if (!venues || venues.length === 0) return;
+                const container = document.getElementById('nearby-venues-container');
+                if (container) {
+                    container.innerHTML = venues.map(renderVenueSlimCard).join('');
+                }
+            })
+            .catch(() => {});
+    }
+
+    function searchExplore(query, styleFilter) {
+        let url = `/api/explore?q=${encodeURIComponent(query)}&style=${encodeURIComponent(styleFilter || '')}`;
+        if (currentLat !== null && currentLon !== null) {
+            url += `&lat=${currentLat}&lon=${currentLon}`;
         }
 
-        function loadDiscover(lat, lon) {
-            let url = '/api/discover';
-            if (lat !== null && lon !== null) {
-                url += `?lat=${lat}&lon=${lon}`;
+        feed.innerHTML = '<div style="text-align:center; color:var(--text-secondary); padding:1rem 0; font-size:0.85rem;">Buscando cervezas...</div>';
+
+        fetch(url)
+            .then(r => r.json())
+            .then(results => {
+                if (!results || results.length === 0) {
+                    feed.innerHTML = '<p style="text-align:center; color:var(--text-secondary); font-size:0.85rem; padding:1.5rem 0;">No se encontraron cervezas con ese filtro.</p>';
+                    return;
+                }
+                feed.innerHTML = results.map(renderBeerSlimCard).join('');
+            })
+            .catch(() => {
+                feed.innerHTML = '<p style="text-align:center; color:var(--text-secondary); font-size:0.85rem;">Error al buscar cervezas.</p>';
+            });
+    }
+
+    function renderCurrentView() {
+        const query = searchInput.value.trim();
+        if (query) {
+            venuesSection.style.display = 'none';
+            feedTitle.innerHTML = `${lucideSvg('search', 'icon-sm')} RESULTADOS DE BÚSQUEDA`;
+            searchExplore(query, '');
+            return;
+        }
+
+        if (currentFilter === 'venues') {
+            feed.innerHTML = '';
+            venuesSection.style.display = 'block';
+            feedTitle.innerHTML = `${lucideSvg('store', 'icon-sm')} BARES CERCANOS`;
+            return;
+        }
+
+        venuesSection.style.display = 'block';
+
+        if (currentFilter === 'all') {
+            feedTitle.innerHTML = `${lucideSvg('sparkles', 'icon-sm')} RECOMENDADAS PARA TI`;
+            if (allDiscoverResults.length > 0) {
+                feed.innerHTML = allDiscoverResults.map(renderBeerSlimCard).join('');
             }
-
-            fetch(url)
-                .then(r => r.json())
-                .then(data => {
-                    const feed = document.getElementById('discover-feed');
-                    const loading = document.getElementById('discover-loading');
-                    const hint = document.getElementById('discover-location-hint');
-                    const radarSection = document.getElementById('radar-live-section');
-                    const radarList = document.getElementById('radar-live-list');
-
-                    if (!data.has_location && hint) {
-                        hint.style.display = 'block';
-                    }
-
-                    if (data.radar_hits && data.radar_hits.length > 0 && radarSection && radarList) {
-                        radarList.innerHTML = data.radar_hits.map(renderRadarHit).join('');
-                        radarSection.style.display = 'block';
-                    }
-
-                    const results = data.results || [];
-                    if (results.length === 0) {
-                        feed.innerHTML = '<p style="color:var(--text-secondary);font-size:0.9rem;">No hay cervezas disponibles para descubrir en este momento.</p>';
-                        return;
-                    }
-
-                    if (loading) loading.remove();
-                    feed.innerHTML = results.map(renderDiscoverCard).join('');
-                })
-                .catch(() => {
-                    const feed = document.getElementById('discover-feed');
-                    feed.innerHTML = '<p style="color:var(--text-secondary);font-size:0.9rem;">No se pudo cargar el feed. Inténtalo de nuevo.</p>';
-                });
+        } else if (currentFilter === 'radar') {
+            feedTitle.innerHTML = `${lucideSvg('radar', 'icon-sm')} EN TU RADAR`;
+            if (radarHits.length > 0) {
+                feed.innerHTML = radarHits.map(renderRadarHitPill).join('');
+            } else {
+                feed.innerHTML = '<p style="text-align:center; color:var(--text-secondary); font-size:0.85rem; padding:1rem 0;">No tienes cervezas en radar pinchadas cerca.</p>';
+            }
+        } else {
+            feedTitle.innerHTML = `${lucideSvg('hop', 'icon-sm')} ESTILO: ${escapeHtml(currentFilter)}`;
+            searchExplore('', currentFilter);
         }
+    }
 
-        // Carga inmediata sin esperar GPS para respuesta instantánea (<50ms)
-        loadDiscover(null, null);
+    window.setQuickFilter = function(filterVal, btn) {
+        currentFilter = filterVal;
+        document.querySelectorAll('.explore-chip').forEach(c => c.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        searchInput.value = '';
+        searchClear.style.display = 'none';
+        renderCurrentView();
+    };
 
-        // Refinamiento en segundo plano si hay ubicación GPS
+    window.clearLiveSearch = function() {
+        searchInput.value = '';
+        searchClear.style.display = 'none';
+        renderCurrentView();
+    };
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const val = this.value.trim();
+            searchClear.style.display = val ? 'block' : 'none';
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(renderCurrentView, 260);
+        });
+    }
+
+    // Inicialización inmediata
+    loadDiscover();
+
+    // Refinamiento por GPS
+    if (window.getAppLocation) {
         window.getAppLocation(
-            function (pos) {
-                loadDiscover(pos.coords.latitude, pos.coords.longitude);
-                loadNearbyVenues(pos.coords.latitude, pos.coords.longitude);
+            function(pos) {
+                currentLat = pos.coords.latitude;
+                currentLon = pos.coords.longitude;
+                loadDiscover();
+                loadNearbyVenues();
             },
-            function () {
-                // Ya se cargó el feed sin ubicación
-            }
+            function() {}
         );
-    })();
+    }
+})();
 </script>
-
 {% endblock %}

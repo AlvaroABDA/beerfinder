@@ -1,63 +1,212 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div style="display:flex; gap:0.5rem; align-items:center; margin-bottom: 1rem;">
-    <div class="search-bar" style="margin-bottom: 0; flex:1;">
-        <span style="color: var(--color-primary); display:flex; margin-right:0.25rem;">{{ icon('search', 'icon-sm') }}</span>
-        <input type="text" id="searchInput" list="beer-list" placeholder="Buscar por nombre, fabricante..." oninput="debounceExplore()" value="{{ request.args.get('q', '') }}">
+<style>
+    .explore-search-wrap {
+        position: relative;
+        margin-bottom: 0.65rem;
+    }
+    .explore-search-input {
+        width: 100%;
+        padding: 0.62rem 0.85rem 0.62rem 2.4rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-pill);
+        color: var(--text-main);
+        font-size: 0.88rem;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .explore-search-input:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+    .explore-search-icon {
+        position: absolute;
+        left: 0.8rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--color-primary);
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+    }
+
+    .explore-filter-scroll {
+        display: flex;
+        gap: 0.4rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        margin-bottom: 0.75rem;
+        scrollbar-width: none;
+    }
+    .explore-filter-scroll::-webkit-scrollbar { display: none; }
+    .explore-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.38rem 0.75rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-pill);
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        font-family: inherit;
+    }
+    .explore-chip.active {
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        border-color: var(--color-primary);
+    }
+
+    .beer-card-slim {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.55rem 0.75rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-left: 3.5px solid var(--border-color);
+        border-radius: var(--radius-button);
+        margin-bottom: 0.5rem;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .beer-card-slim:hover {
+        border-color: var(--border-color-active);
+        transform: translateY(-1px);
+    }
+    .beer-thumb-slim {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background-color: var(--bg-body);
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid var(--border-color);
+        font-size: 1.1rem;
+        color: var(--color-primary);
+    }
+    .beer-body-slim {
+        flex: 1;
+        min-width: 0;
+    }
+    .beer-line-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        margin-bottom: 0.12rem;
+    }
+    .beer-name-txt {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .beer-line-sub {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .beer-line-venue {
+        font-size: 0.73rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 0.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+</style>
+
+<div>
+    <!-- Buscador -->
+    <div class="explore-search-wrap">
+        <span class="explore-search-icon">{{ icon('search', 'icon-sm') }}</span>
+        <input type="text" id="searchInput" class="explore-search-input" list="beer-list" placeholder="Buscar cerveza por nombre, estilo o marca..." oninput="debounceExplore()" value="{{ request.args.get('q', '') }}">
         <datalist id="beer-list">
             {% for b in beers %}
             <option value="{{ b.name }}"></option>
             {% endfor %}
         </datalist>
     </div>
-    <a href="{{ url_for('routes.beer_new') }}" class="btn" style="width:auto; padding:0.65rem 0.95rem; font-size:0.88rem; white-space:nowrap; display:inline-flex; align-items:center; gap:0.35rem; border-radius:var(--radius-button);">
-        {{ icon('plus', 'icon-sm') }} <span>Añadir</span>
-    </a>
-</div>
 
-<div class="card" style="margin-bottom: 1.4rem;">
-    <h3 style="margin: 0 0 0.65rem 0; font-size: 0.98rem; color: var(--color-primary); display:flex; align-items:center; gap:0.4rem;">
-        {{ icon('sliders', 'icon-sm') }} Filtrar por estilo y notas
-    </h3>
-
-    <div style="display: flex; flex-direction: column; gap: 0.9rem;">
-        <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-                <label style="font-size: 0.84rem; color: var(--text-secondary); margin:0;">Estilo de Cerveza</label>
-                <a href="{{ url_for('routes.styles_guide') }}" class="style-info-btn">
-                    {{ icon('book-open', 'icon-sm') }} Guía de estilos
-                </a>
-            </div>
-            <input type="text" id="styleInput" list="style-list" placeholder="Escribe un estilo (ej. IPA, Pilsner)..." oninput="debounceExplore()" style="margin: 0; padding: 0.6rem 0.85rem; width: 100%;">
-            <datalist id="style-list">
-                {% for s in styles %}
-                <option value="{{ s.name }}"></option>
-                {% endfor %}
-            </datalist>
-        </div>
-
-        <div>
-            <label style="font-size: 0.84rem; color: var(--text-secondary); display:block; margin-bottom:0.35rem;">Característica (Tag)</label>
-            <input type="text" id="tagInput" list="tag-list" placeholder="Escribe un tag (ej. Lupulada)..." oninput="debounceExplore()" style="margin: 0; padding: 0.6rem 0.85rem; width: 100%;">
-            <datalist id="tag-list">
-                {% for t in tags %}
-                <option value="{{ t.name }}"></option>
-                {% endfor %}
-            </datalist>
-        </div>
+    <!-- Chips de estilos rápidos -->
+    <div class="explore-filter-scroll">
+        <button type="button" class="explore-chip {% if not request.args.get('style') %}active{% endif %}" onclick="setBeerStyle('', this)">Todas</button>
+        <button type="button" class="explore-chip {% if request.args.get('style') == 'IPA' %}active{% endif %}" onclick="setBeerStyle('IPA', this)">IPAs</button>
+        <button type="button" class="explore-chip {% if request.args.get('style') == 'Lager' %}active{% endif %}" onclick="setBeerStyle('Lager', this)">Lagers</button>
+        <button type="button" class="explore-chip {% if request.args.get('style') == 'Stout' %}active{% endif %}" onclick="setBeerStyle('Stout', this)">Stouts</button>
+        <button type="button" class="explore-chip {% if request.args.get('style') == 'Sour' %}active{% endif %}" onclick="setBeerStyle('Sour', this)">Sours</button>
+        <button type="button" class="explore-chip {% if request.args.get('style') == 'Trigo' %}active{% endif %}" onclick="setBeerStyle('Trigo', this)">Trigo</button>
+        <a href="{{ url_for('routes.styles_guide') }}" class="explore-chip" style="color:var(--color-primary);">
+            {{ icon('book-open', 'icon-sm') }} Guía BJCP
+        </a>
     </div>
-</div>
 
-<div id="geoWarning" class="alert alert-warning" style="display:none;"></div>
+    <!-- Inputs avanzados colapsables o limpios -->
+    <input type="hidden" id="styleInput" value="{{ request.args.get('style', '') }}">
+    <input type="hidden" id="tagInput" value="{{ request.args.get('tag', '') }}">
 
-<div id="resultsContainer">
-    <p style="text-align: center; color: var(--text-secondary);">Cargando cervezas...</p>
+    <!-- Contenedor de Resultados Slim -->
+    <div id="resultsContainer">
+        <p style="text-align: center; color: var(--text-secondary); padding: 1.5rem 0; font-size: 0.85rem;">Cargando catálogo...</p>
+    </div>
 </div>
 
 <script>
     let currentLat = null;
     let currentLon = null;
+
+    function renderBeerCard(beer) {
+        const imgStyle = beer.image_url ? `background-image: url('${beer.image_url}');` : '';
+        const imgFallback = beer.image_url ? '' : lucideSvg('beer', 'icon-sm');
+        const tintColor = beer.style_color || 'var(--color-primary)';
+
+        let distBadge = '';
+        if (beer.distance !== 9999 && beer.distance_str) {
+            distBadge = ` · <span style="color:var(--status-ok-fg);">${lucideSvg('map-pin', 'icon-sm')} ${escapeHtml(beer.distance_str)}</span>`;
+        }
+
+        const matchScore = beer.score ? Math.round(beer.score) : null;
+        const matchBadge = matchScore ? `<span class="beer-match-badge" style="font-size:0.68rem; padding:0.1rem 0.4rem; border-radius:10px; background:var(--color-primary-soft); color:var(--color-primary); font-weight:700;">${matchScore}% afín</span>` : '';
+
+        return `<a href="${beer.view_url}" class="beer-card-slim" style="border-left-color:${tintColor};">
+            <div class="beer-thumb-slim" style="${imgStyle}">${imgFallback}</div>
+            <div class="beer-body-slim">
+                <div class="beer-line-title">
+                    <span class="beer-name-txt">${escapeHtml(beer.name)}</span>
+                    ${matchBadge}
+                </div>
+                <div class="beer-line-sub">
+                    <span>${escapeHtml(beer.brewery || '')}${beer.abv ? ' · ' + escapeHtml(beer.abv) + '%' : ''}</span>
+                    ${distBadge}
+                </div>
+            </div>
+            <span style="color:var(--text-secondary); font-size:0.85rem; flex-shrink:0;">›</span>
+        </a>`;
+    }
 
     function exploreBeers() {
         const q = document.getElementById('searchInput').value;
@@ -69,93 +218,48 @@
             url += `&lat=${currentLat}&lon=${currentLon}`;
         }
 
-        document.getElementById('resultsContainer').innerHTML = '<p style="text-align: center; color: var(--text-secondary);">Cargando cervezas...</p>';
-
         fetch(url)
             .then(res => res.json())
             .then(data => {
                 const container = document.getElementById('resultsContainer');
                 container.innerHTML = '';
 
-                if (data.length === 0) {
-                    container.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No se encontraron cervezas.</p>';
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); font-size:0.85rem; padding:2rem 0;">No se encontraron cervezas con los criterios seleccionados.</p>';
                     return;
                 }
 
-                data.forEach(beer => {
-                    const card = document.createElement('a');
-                    card.className = 'beer-card';
-                    card.href = beer.view_url;
-                    if (beer.style_color) {
-                        card.style.setProperty('--beer-tint', beer.style_color);
-                        card.style.borderLeftColor = beer.style_color;
-                    }
-
-                    let imgHtml = `<div class="card-img">${lucideSvg('beer', 'icon-lg')}</div>`;
-                    if (beer.image_url) {
-                        imgHtml = `<div class="card-img" style="background-image: url('${beer.image_url}'); background-size: cover; background-position: center;"></div>`;
-                    }
-
-                    let distanceHtml = '';
-                    if (beer.distance !== 9999) {
-                        distanceHtml = `<span style="font-size: 0.8rem; color: var(--status-ok-fg); display: inline-flex; align-items:center; gap:0.25rem; margin-top: 0.2rem; font-weight:600;">${lucideSvg('map-pin', 'icon-sm')} A ${escapeHtml(beer.distance_str)}</span>`;
-                    } else if (currentLat !== null) {
-                        distanceHtml = `<span style="font-size: 0.78rem; color: var(--text-muted); display: inline-flex; align-items:center; gap:0.25rem; margin-top: 0.2rem;">${lucideSvg('map-pin', 'icon-sm')} Sin stock cercano</span>`;
-                    }
-
-                    const reasonHtml = beer.reason
-                        ? `<span style="font-size: 0.78rem; color: var(--color-secondary); display: flex; align-items:center; gap:0.3rem; margin-top: 0.3rem;">${lucideSvg('sparkles', 'icon-sm')} ${escapeHtml(beer.reason)}</span>`
-                        : '';
-
-                    let tagsHtml = '';
-                    if (beer.tags && beer.tags.length) {
-                        tagsHtml = `<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.35rem;">
-                            ${beer.tags.map(t => {
-                                const isGf = t.toLowerCase().includes('gluten');
-                                if (isGf) {
-                                    return `<span style="font-size:0.73rem;padding:0.12rem 0.5rem;border-radius:var(--radius-pill);background:var(--status-ok-bg);border:1px solid var(--status-ok-border);color:var(--status-ok-fg);font-weight:600;display:inline-flex;align-items:center;gap:0.2rem;">🚫🌾 ${escapeHtml(t)}</span>`;
-                                }
-                                return `<span style="font-size:0.73rem;padding:0.12rem 0.5rem;border-radius:var(--radius-pill);background:var(--color-tertiary);border:1px solid var(--border-color);color:var(--text-secondary);">${escapeHtml(t)}</span>`;
-                            }).join('')}
-                        </div>`;
-                    }
-
-                    card.innerHTML = `
-                        <div class="card-header">
-                            ${imgHtml}
-                            <div class="card-info">
-                                <h3 class="card-title">${escapeHtml(beer.name)}</h3>
-                                <p class="card-subtitle">${escapeHtml(beer.brewery)} · ${escapeHtml(beer.abv)}% ABV</p>
-                                ${distanceHtml}
-                                ${reasonHtml}
-                                ${tagsHtml}
-                            </div>
-                        </div>
-                    `;
-                    container.appendChild(card);
-                });
+                container.innerHTML = data.map(renderBeerCard).join('');
+            })
+            .catch(() => {
+                document.getElementById('resultsContainer').innerHTML = '<p style="text-align: center; color: var(--text-secondary); font-size:0.85rem;">Error al cargar cervezas.</p>';
             });
     }
+
+    window.setBeerStyle = function(styleName, btn) {
+        document.getElementById('styleInput').value = styleName;
+        document.querySelectorAll('.explore-chip').forEach(c => c.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        exploreBeers();
+    };
 
     let timeout = null;
     function debounceExplore() {
         clearTimeout(timeout);
-        timeout = setTimeout(exploreBeers, 300);
+        timeout = setTimeout(exploreBeers, 260);
     }
 
-    // Carga inmediata sin bloqueo de GPS
     exploreBeers();
 
-    // Refinar en segundo plano si hay GPS
-    window.getAppLocation(
-        pos => {
-            currentLat = pos.coords.latitude;
-            currentLon = pos.coords.longitude;
-            exploreBeers();
-        },
-        msg => {
-            // Ya cargado
-        }
-    );
+    if (window.getAppLocation) {
+        window.getAppLocation(
+            pos => {
+                currentLat = pos.coords.latitude;
+                currentLon = pos.coords.longitude;
+                exploreBeers();
+            },
+            () => {}
+        );
+    }
 </script>
 {% endblock %}

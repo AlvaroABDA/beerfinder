@@ -2,100 +2,154 @@
 
 {% block content %}
 <style>
-    .profile-header-card {
+    /* =====================================================================
+       Perfil de Usuario Gamificado & Pasaporte Cervecero
+       ===================================================================== */
+    .profile-hero-card {
         background: var(--bg-panel);
         backdrop-filter: var(--card-backdrop);
         -webkit-backdrop-filter: var(--card-backdrop);
         border: 1px solid var(--border-color);
         border-radius: var(--radius-card);
-        padding: 1.25rem;
-        margin-bottom: 1.1rem;
+        padding: 1.15rem;
+        margin-bottom: 1rem;
         box-shadow: var(--card-shadow);
+        position: relative;
     }
-    .profile-identity {
+    .profile-hero-top {
         display: flex;
         align-items: center;
-        gap: 1rem;
-        margin-bottom: 1rem;
+        gap: 0.85rem;
     }
-    .profile-avatar {
-        width: 56px;
-        height: 56px;
+    .profile-avatar-box {
+        width: 52px;
+        height: 52px;
         border-radius: 50%;
         background: var(--btn-primary-bg);
         color: var(--btn-primary-fg);
-        font-size: 1.45rem;
+        font-size: 1.35rem;
         font-weight: 800;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
         box-shadow: var(--btn-primary-shadow);
+        border: 2px solid rgba(255, 255, 255, 0.1);
     }
-    .profile-info { flex: 1; min-width: 0; }
-    .profile-info h2 {
-        margin: 0 0 0.15rem 0;
-        font-size: 1.2rem;
-        font-weight: 700;
+    .profile-user-details {
+        flex: 1;
+        min-width: 0;
+    }
+    .profile-user-name {
+        margin: 0 0 0.1rem 0;
+        font-size: 1.15rem;
+        font-weight: 800;
         color: var(--text-main);
-        word-break: break-word;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
     }
-    .profile-info p {
+    .profile-level-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.18rem 0.55rem;
+        border-radius: var(--radius-pill);
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        border: 1px solid var(--color-primary);
+    }
+    .profile-user-email {
         margin: 0;
-        font-size: 0.84rem;
+        font-size: 0.8rem;
         color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
-    .quick-actions-grid {
+
+    /* Barra de progreso XP */
+    .profile-xp-box {
+        margin-top: 0.85rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-color);
+    }
+    .profile-xp-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.74rem;
+        margin-bottom: 0.35rem;
+    }
+    .profile-xp-track {
+        height: 7px;
+        background: var(--bg-body);
+        border-radius: 4px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+    .profile-xp-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #F59E0B, #E08705);
+        border-radius: 4px;
+        transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Métricas de contribución / impacto */
+    .profile-stats-strip {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 0.5rem;
-        padding-top: 0.85rem;
+        margin-top: 0.85rem;
+        padding-top: 0.75rem;
         border-top: 1px solid var(--border-color);
+        text-align: center;
     }
-    .quick-action-btn {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.3rem;
-        padding: 0.6rem 0.4rem;
+    .stat-pill {
         background: var(--bg-body);
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-button);
+        border-radius: 10px;
+        padding: 0.45rem 0.3rem;
+    }
+    .stat-pill-val {
+        font-size: 1.15rem;
+        font-weight: 800;
         color: var(--text-main);
-        text-decoration: none;
-        font-size: 0.76rem;
-        font-weight: 600;
-        text-align: center;
-        transition: all 0.15s ease;
+        line-height: 1.1;
     }
-    .quick-action-btn .icon { color: var(--color-primary); }
-    .quick-action-btn:hover {
-        background: var(--color-primary-soft);
-        border-color: var(--color-primary);
-        color: var(--color-primary);
+    .stat-pill-lbl {
+        font-size: 0.68rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-top: 0.15rem;
     }
+
+    /* Pestañas de Perfil */
     .profile-tabs-scroll {
         display: flex;
         gap: 0.45rem;
         overflow-x: auto;
-        padding: 0.2rem 0 0.8rem 0;
-        margin-bottom: 1.1rem;
+        padding: 0.1rem 0 0.85rem 0;
+        margin-bottom: 0.85rem;
         scrollbar-width: none;
     }
     .profile-tabs-scroll::-webkit-scrollbar { display: none; }
     .profile-tab-btn {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        padding: 0.6rem 1rem;
+        gap: 0.35rem;
+        padding: 0.55rem 0.95rem;
         background: var(--bg-panel);
         backdrop-filter: var(--card-backdrop);
         -webkit-backdrop-filter: var(--card-backdrop);
         border: 1px solid var(--border-color);
         border-radius: var(--radius-pill);
         color: var(--text-secondary);
-        font-size: 0.84rem;
+        font-size: 0.82rem;
         font-weight: 600;
         white-space: nowrap;
         cursor: pointer;
@@ -110,51 +164,126 @@
     .tab-badge {
         display: inline-flex;
         align-items: center;
-        gap: 0.2rem;
-        background: var(--color-tertiary);
-        color: inherit;
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         padding: 1px 6px;
         border-radius: 10px;
+        background: var(--color-tertiary);
+        color: inherit;
     }
     .profile-tab-btn.active .tab-badge {
         background: var(--color-primary);
         color: var(--btn-primary-fg);
         font-weight: 700;
     }
+
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
+
+    /* Tarjetas de Pasaporte Cervecero (Ultra compactas) */
+    .passport-controls {
+        display: flex;
+        gap: 0.4rem;
+        margin-bottom: 0.85rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .passport-controls::-webkit-scrollbar { display: none; }
+    .passport-filter-chip {
+        padding: 0.35rem 0.75rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-color);
+        background: var(--bg-body);
+        color: var(--text-secondary);
+        cursor: pointer;
+        white-space: nowrap;
+        font-family: inherit;
+        transition: all 0.15s ease;
+    }
+    .passport-filter-chip.active {
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        border-color: var(--color-primary);
+    }
+
+    .passport-item-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 0.8rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-button);
+        margin-bottom: 0.45rem;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .passport-item-row:hover {
+        border-color: var(--border-color-active);
+        transform: translateY(-1px);
+    }
+    .passport-beer-img {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background-color: var(--bg-body);
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid var(--border-color);
+    }
+    .passport-beer-info {
+        flex: 1;
+        min-width: 0;
+    }
+    .passport-beer-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 0.1rem;
+    }
+    .passport-beer-sub {
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Entidades compactas */
     .entity-sub-card {
         background: var(--bg-panel);
         backdrop-filter: var(--card-backdrop);
         -webkit-backdrop-filter: var(--card-backdrop);
         border: 1px solid var(--border-color);
         border-radius: var(--radius-card);
-        padding: 1rem;
-        margin-bottom: 0.85rem;
+        padding: 0.85rem 1rem;
+        margin-bottom: 0.65rem;
         box-shadow: var(--card-shadow);
     }
-    .empty-state-box {
-        text-align: center;
-        padding: 1.6rem 1rem;
-        background: var(--bg-panel);
-        border: 1px dashed var(--border-color);
-        border-radius: var(--radius-card);
-        margin-bottom: 1.1rem;
-    }
+
+    /* Chips de paladar */
     .pref-section {
         background: var(--bg-panel);
         backdrop-filter: var(--card-backdrop);
         -webkit-backdrop-filter: var(--card-backdrop);
-        padding: 1.15rem;
+        padding: 1rem;
         border-radius: var(--radius-card);
         border: 1px solid var(--border-color);
-        margin-bottom: 1.1rem;
+        margin-bottom: 0.9rem;
         box-shadow: var(--card-shadow);
     }
     .pref-title {
-        margin: 0 0 0.75rem 0;
-        font-size: 1.02rem;
+        margin: 0 0 0.6rem 0;
+        font-size: 0.95rem;
         color: var(--color-primary);
         display: flex;
         align-items: center;
@@ -163,13 +292,13 @@
     .chip-container {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.45rem;
     }
     .pref-chip {
-        padding: 0.45rem 0.92rem;
+        padding: 0.38rem 0.8rem;
         border-radius: 2rem;
         font-weight: 600;
-        font-size: 0.84rem;
+        font-size: 0.78rem;
         cursor: pointer;
         user-select: none;
         border: 1.5px solid transparent;
@@ -200,149 +329,294 @@
         text-align: left;
         background: var(--bg-body);
         border: 1px solid var(--border-color);
-        padding: 0.8rem 1rem;
-        border-radius: 12px;
+        padding: 0.7rem 0.9rem;
+        border-radius: 10px;
         color: var(--text-main);
         font-weight: 700;
-        font-size: 0.9rem;
+        font-size: 0.85rem;
         font-family: inherit;
         cursor: pointer;
-        margin-bottom: 0.45rem;
+        margin-bottom: 0.35rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
     }
     .accordion-content {
         display: none;
-        padding: 0.85rem;
+        padding: 0.75rem;
         border: 1px solid var(--border-color);
         border-top: none;
-        border-radius: 0 0 12px 12px;
-        margin-top: -0.5rem;
-        margin-bottom: 0.8rem;
+        border-radius: 0 0 10px 10px;
+        margin-top: -0.4rem;
+        margin-bottom: 0.6rem;
         background: var(--bg-body);
     }
     .accordion-content.active { display: block; }
 </style>
 
 <div>
-    <!-- 1. IDENTIDAD Y VERIFICACIÓN DE EMAIL -->
-    <div class="profile-header-card">
-        <div class="profile-identity">
-            <div class="profile-avatar">
+    <!-- 1. CABECERA HERO GAMIFICADA -->
+    <div class="profile-hero-card">
+        <div class="profile-hero-top">
+            <div class="profile-avatar-box">
                 {% if user.username %}{{ user.username[0]|upper }}{% else %}{{ icon('user') }}{% endif %}
             </div>
-            <div class="profile-info">
-                <h2>{{ user.username }}</h2>
-                <p>{{ user.email }}</p>
-                <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; margin-top:0.35rem;">
+            <div class="profile-user-details">
+                <div class="profile-user-name">
+                    <span>{{ user.username }}</span>
+                    <span class="profile-level-badge">
+                        ⭐ Nivel {{ gamification.level_num }} · {{ gamification.level_name }}
+                    </span>
                     {% if user.role == 'ADMIN' %}
-                        <span class="pill pill-red" style="margin:0;">Administrador</span>
-                    {% endif %}
-                    {% if user.email_verified %}
-                        <span class="pill pill-green" style="margin:0;">{{ icon('check-circle', 'icon-sm') }} Email verificado</span>
-                    {% else %}
-                        <span class="pill pill-amber" style="margin:0;">{{ icon('clock', 'icon-sm') }} Email sin verificar</span>
+                        <span class="pill pill-red" style="margin:0; font-size:0.68rem; padding:0.1rem 0.4rem;">Admin</span>
                     {% endif %}
                 </div>
+                <div class="profile-user-email">{{ user.email }}</div>
             </div>
         </div>
 
-        {% if not user.email_verified %}
-        <div style="background:var(--bg-body); border:1px solid var(--border-color-active); border-radius:12px; padding:0.85rem; margin-bottom:0.9rem;">
-            <div style="font-size:0.84rem; font-weight:700; color:var(--color-primary); margin-bottom:0.25rem; display:flex; align-items:center; gap:0.35rem;">
-                {{ icon('mail', 'icon-sm') }} Verifica tu correo para reclamar marcas o locales
+        <!-- Barra de Nivel & Experiencia (XP) -->
+        <div class="profile-xp-box">
+            <div class="profile-xp-header">
+                <span style="color:var(--text-secondary); font-weight:600;">Puntos Cerveceros</span>
+                <span style="font-weight:700; color:var(--color-primary);">{{ gamification.points }} / {{ gamification.level_max }} XP</span>
             </div>
-            <p style="margin:0 0 0.6rem 0; font-size:0.78rem; color:var(--text-secondary);">
-                Introduce el código de 6 dígitos enviado a <strong>{{ user.email }}</strong> o solicita uno nuevo.
-            </p>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-                <form method="POST" action="{{ url_for('routes.confirm_email_verification') }}" style="display:flex; gap:0.4rem; align-items:center; margin:0;">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <input type="text" name="otp_code" maxlength="6" pattern="[0-9]{6}" placeholder="Código 6 díg." required style="margin:0; width:130px; padding:0.45rem 0.6rem; text-align:center; font-weight:700;">
-                    <button type="submit" class="btn" style="width:auto; padding:0.48rem 0.9rem; font-size:0.8rem;">Confirmar</button>
-                </form>
-                <form method="POST" action="{{ url_for('routes.send_email_verification') }}" style="margin:0;">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn btn-outline" style="width:auto; padding:0.48rem 0.85rem; font-size:0.78rem;">Reenviar código</button>
-                </form>
+            <div class="profile-xp-track">
+                <div class="profile-xp-fill" style="width: {{ gamification.progress_pct }}%;"></div>
             </div>
         </div>
-        {% endif %}
 
-        <!-- Acciones rápidas colaborativas -->
-        <div class="quick-actions-grid">
-            <a href="{{ url_for('routes.beer_new') }}" class="quick-action-btn">
-                {{ icon('beer') }}
-                <span>+ Cerveza</span>
-            </a>
-            <a href="{{ url_for('routes.venue_new') }}" class="quick-action-btn">
-                {{ icon('store') }}
-                <span>+ Bar / Local</span>
-            </a>
-            <a href="{{ url_for('routes.fabricante_new') }}" class="quick-action-btn">
-                {{ icon('factory') }}
-                <span>+ Marca</span>
-            </a>
+        <!-- Tira de Impacto / Estadísticas -->
+        <div class="profile-stats-strip">
+            <div class="stat-pill">
+                <div class="stat-pill-val" style="color:var(--color-primary);">{{ likes_count }}</div>
+                <div class="stat-pill-lbl">Favoritas</div>
+            </div>
+            <div class="stat-pill">
+                <div class="stat-pill-val">{{ my_venues|length }}</div>
+                <div class="stat-pill-lbl">Bares</div>
+            </div>
+            <div class="stat-pill">
+                <div class="stat-pill-val">{{ radar_count }}</div>
+                <div class="stat-pill-lbl">En Radar</div>
+            </div>
         </div>
     </div>
 
-    <!-- 2. PESTAÑAS LIMPIAS: MI PALADAR | MIS ENTIDADES | VERIFICACIONES -->
+    <!-- Verificación de Email si está pendiente -->
+    {% if not user.email_verified %}
+    <div style="background:var(--bg-panel); border:1px solid var(--border-color-active); border-radius:var(--radius-button); padding:0.75rem 0.95rem; margin-bottom:0.9rem;">
+        <div style="font-size:0.82rem; font-weight:700; color:var(--color-primary); margin-bottom:0.2rem; display:flex; align-items:center; gap:0.35rem;">
+            {{ icon('mail', 'icon-sm') }} Verifica tu correo para gestionar locales o marcas
+        </div>
+        <p style="margin:0 0 0.5rem 0; font-size:0.76rem; color:var(--text-secondary);">
+            Código de 6 dígitos enviado a <strong>{{ user.email }}</strong>:
+        </p>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+            <form method="POST" action="{{ url_for('routes.confirm_email_verification') }}" style="display:flex; gap:0.4rem; align-items:center; margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="otp_code" maxlength="6" pattern="[0-9]{6}" placeholder="Código" required style="margin:0; width:100px; padding:0.4rem 0.5rem; text-align:center; font-weight:700; font-size:0.8rem;">
+                <button type="submit" class="btn" style="width:auto; padding:0.42rem 0.8rem; font-size:0.78rem;">Confirmar</button>
+            </form>
+            <form method="POST" action="{{ url_for('routes.send_email_verification') }}" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline" style="width:auto; padding:0.42rem 0.75rem; font-size:0.76rem;">Reenviar</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 2. NAVEGACIÓN MODULAR DE PESTAÑAS (PASAPORTE · MIS ENTIDADES · PALADAR) -->
     <div class="profile-tabs-scroll">
-        <button type="button" class="profile-tab-btn active" onclick="switchProfileTab('tab-taste', this)">
-            {{ icon('sparkles', 'icon-sm') }}
-            <span>Mi Paladar</span>
-            {% if radar_count > 0 %}
-            <span class="tab-badge">{{ radar_count }}</span>
-            {% endif %}
+        <button type="button" class="profile-tab-btn active" onclick="switchProfileTab('tab-passport', this)">
+            {{ icon('beer', 'icon-sm') }}
+            <span>Pasaporte</span>
+            <span class="tab-badge">{{ passport_beers|length }}</span>
         </button>
         <button type="button" class="profile-tab-btn" onclick="switchProfileTab('tab-entities', this)">
             {{ icon('store', 'icon-sm') }}
-            <span>Mis Entidades</span>
+            <span>Mis Negocios</span>
             <span class="tab-badge">{{ my_venues|length + my_brands|length + my_beers|length }}</span>
         </button>
-        <button type="button" class="profile-tab-btn" onclick="switchProfileTab('tab-claims', this)">
-            {{ icon('shield-check', 'icon-sm') }}
-            <span>Verificaciones</span>
-            {% set pending_count = my_claims|selectattr('status', 'equalto', 'PENDING')|list|length %}
-            {% if pending_count > 0 %}
-                <span class="tab-badge" style="background:var(--color-primary); color:var(--btn-primary-fg); font-weight:700;">{{ pending_count }}</span>
-            {% else %}
-                <span class="tab-badge">{{ my_claims|length }}</span>
-            {% endif %}
+        <button type="button" class="profile-tab-btn" onclick="switchProfileTab('tab-palate', this)">
+            {{ icon('sparkles', 'icon-sm') }}
+            <span>Paladar &amp; Ajustes</span>
         </button>
     </div>
 
-    <!-- PESTAÑA 1: MI PALADAR & RADAR -->
-    <div id="tab-taste" class="tab-pane active">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; margin-bottom:1.1rem;">
-            <a href="{{ url_for('beermatch.history_view') }}?tab=liked" class="entity-sub-card" style="margin:0; text-decoration:none; display:flex; align-items:center; justify-content:space-between;">
-                <div>
-                    <div style="font-size:0.75rem; color:var(--text-secondary);">Me gustan</div>
-                    <div style="font-size:1.2rem; font-weight:800; color:var(--text-main); display:flex; align-items:center; gap:0.35rem; margin-top:0.15rem;">
-                        <span style="color:var(--color-green); display:inline-flex;">{{ icon('heart', 'icon-sm') }}</span>
-                        <span>{{ likes_count }}</span>
-                    </div>
-                </div>
-                <span style="color:var(--color-primary); font-size:0.84rem; font-weight:600;">Ver →</span>
-            </a>
-            <a href="{{ url_for('beermatch.history_view') }}?tab=radar" class="entity-sub-card" style="margin:0; text-decoration:none; display:flex; align-items:center; justify-content:space-between; border-color:var(--border-color-active);">
-                <div>
-                    <div style="font-size:0.75rem; color:var(--text-secondary);">En mi Radar</div>
-                    <div style="font-size:1.2rem; font-weight:800; color:var(--color-primary); display:flex; align-items:center; gap:0.35rem; margin-top:0.15rem;">
-                        {{ icon('radar', 'icon-sm') }}
-                        <span>{{ radar_count }}</span>
-                    </div>
-                </div>
-                <span style="color:var(--color-primary); font-size:0.84rem; font-weight:600;">Ver →</span>
+    <!-- PESTAÑA 1: PASAPORTE CERVECERO -->
+    <div id="tab-passport" class="tab-pane active">
+        <!-- Controles de filtro rápido -->
+        <div class="passport-controls">
+            <button type="button" class="passport-filter-chip active" onclick="filterPassportBeers('all', this)">
+                Todas ({{ passport_beers|length }})
+            </button>
+            <button type="button" class="passport-filter-chip" onclick="filterPassportBeers('liked', this)">
+                ❤️ Favoritas ({{ likes_count }})
+            </button>
+            <button type="button" class="passport-filter-chip" onclick="filterPassportBeers('radar', this)">
+                🎯 En Radar ({{ radar_count }})
+            </button>
+            <a href="{{ url_for('beermatch.swipe_view') }}" class="passport-filter-chip" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.25rem;">
+                {{ icon('play', 'icon-sm') }} Match Express
             </a>
         </div>
 
+        {% if passport_beers %}
+        <div id="passport-beers-list">
+            {% for b in passport_beers %}
+            <a href="{{ url_for('routes.beer_view', id=b.id) }}" 
+               class="passport-item-row"
+               data-liked="{{ '1' if b.is_liked else '0' }}"
+               data-radar="{{ '1' if b.is_radar else '0' }}">
+                <div class="passport-beer-img" {% if b.image_url %}style="background-image:url('{{ b.image_url }}');"{% endif %}>
+                    {% if not b.image_url %}{{ icon('beer', 'icon-sm') }}{% endif %}
+                </div>
+                <div class="passport-beer-info">
+                    <div class="passport-beer-title">{{ b.name }}</div>
+                    <div class="passport-beer-sub">
+                        {% if b.brewery %}{{ b.brewery }} · {% endif %}{{ b.style_name }}{% if b.abv %} ({{ b.abv }}%){% endif %}
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.35rem; flex-shrink:0;">
+                    {% if b.is_liked %}
+                        <span class="pill pill-green" style="margin:0; font-size:0.68rem; padding:0.12rem 0.45rem;">{{ icon('heart', 'icon-sm') }}</span>
+                    {% endif %}
+                    {% if b.is_radar %}
+                        <span class="pill pill-amber" style="margin:0; font-size:0.68rem; padding:0.12rem 0.45rem;">{{ icon('radar', 'icon-sm') }}</span>
+                    {% endif %}
+                    <span style="color:var(--text-secondary); font-size:0.85rem;">›</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="entity-sub-card" style="text-align:center; padding:1.8rem 1rem;">
+            <div style="color:var(--color-primary); font-size:2rem; margin-bottom:0.4rem;">🍺</div>
+            <h4 style="margin:0 0 0.3rem 0; font-size:1rem; color:var(--text-main);">Tu pasaporte está vacío</h4>
+            <p style="margin:0 0 1rem 0; font-size:0.82rem; color:var(--text-secondary);">
+                Explora el catálogo o juega a BeerMatch para registrar cervezas probadas y fijar alertas en tu radar.
+            </p>
+            <a href="{{ url_for('beermatch.swipe_view') }}" class="btn" style="width:auto; display:inline-flex; padding:0.5rem 1.1rem; font-size:0.84rem;">
+                {{ icon('sparkles', 'icon-sm') }} Entrenar Paladar
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- PESTAÑA 2: MIS NEGOCIOS / ENTIDADES GESTIONADAS -->
+    <div id="tab-entities" class="tab-pane">
+        <!-- BARES GESTIONADOS -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <h3 style="margin:0; font-size:0.92rem; font-weight:700; color:var(--text-main); display:inline-flex; align-items:center; gap:0.35rem;">
+                {{ icon('store', 'icon-sm') }} Locales ({{ my_venues|length }})
+            </h3>
+            <a href="{{ url_for('routes.venue_new') }}" style="font-size:0.78rem; color:var(--color-primary); text-decoration:none; font-weight:600;">+ Añadir local</a>
+        </div>
+
+        {% if my_venues %}
+            {% for v in my_venues %}
+            <div class="entity-sub-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+                    <div>
+                        <h4 style="margin:0 0 0.2rem 0; font-size:0.96rem;">
+                            <a href="{{ url_for('routes.venue_view', id=v.id) }}" style="color:var(--text-main); text-decoration:none;">{{ v.name }}</a>
+                        </h4>
+                        <p style="margin:0; font-size:0.78rem; color:var(--text-secondary);">
+                            {{ v.address }}, {{ v.city }} · <strong style="color:var(--status-ok-fg);">{{ v.tap_count }} grifos</strong>
+                        </p>
+                    </div>
+                    {% if v.is_owner %}
+                        <span class="pill pill-green" style="margin:0; font-size:0.7rem;">{{ icon('badge-check', 'icon-sm') }} Verificado</span>
+                    {% else %}
+                        <span class="pill pill-neutral" style="margin:0; font-size:0.7rem;">Colaborativo</span>
+                    {% endif %}
+                </div>
+                <!-- Accesos directos para el local -->
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.6rem; padding-top:0.6rem; border-top:1px solid var(--border-color);">
+                    <a href="{{ url_for('routes.venue_tv_board', id=v.id) }}" class="btn btn-outline" style="padding:0.28rem 0.6rem; font-size:0.74rem; width:auto;">
+                        {{ icon('tv', 'icon-sm') }} Pantalla TV
+                    </a>
+                    <a href="{{ url_for('routes.venue_qr_poster', id=v.id) }}" class="btn btn-outline" style="padding:0.28rem 0.6rem; font-size:0.74rem; width:auto;">
+                        {{ icon('qr-code', 'icon-sm') }} Cartel QR
+                    </a>
+                    <a href="{{ url_for('routes.edit_venue', id=v.id) }}" class="btn btn-outline" style="padding:0.28rem 0.6rem; font-size:0.74rem; width:auto;">
+                        {{ icon('edit', 'icon-sm') }} Editar
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="entity-sub-card" style="text-align:center; padding:1.2rem; color:var(--text-secondary); font-size:0.82rem; margin-bottom:1rem;">
+                No gestionas ningún local todavía. <a href="{{ url_for('routes.venue_new') }}" style="color:var(--color-primary); font-weight:600;">Añade tu bar aquí</a>.
+            </div>
+        {% endif %}
+
+        <!-- MARCAS GESTIONADAS -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:1rem 0 0.5rem 0;">
+            <h3 style="margin:0; font-size:0.92rem; font-weight:700; color:var(--text-main); display:inline-flex; align-items:center; gap:0.35rem;">
+                {{ icon('factory', 'icon-sm') }} Marcas / Fábricas ({{ my_brands|length }})
+            </h3>
+            <a href="{{ url_for('routes.fabricante_new') }}" style="font-size:0.78rem; color:var(--color-primary); text-decoration:none; font-weight:600;">+ Añadir marca</a>
+        </div>
+
+        {% if my_brands %}
+            {% for f in my_brands %}
+            <div class="entity-sub-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                    <div>
+                        <h4 style="margin:0; font-size:0.96rem;">
+                            <a href="{{ url_for('routes.fabricante_view', id=f.id) }}" style="color:var(--text-main); text-decoration:none;">{{ f.name }}</a>
+                        </h4>
+                        <p style="margin:0.15rem 0 0 0; font-size:0.78rem; color:var(--text-secondary);">
+                            {{ f.city or 'Sede' }} · {{ f.beer_count }} cervezas en catálogo
+                        </p>
+                    </div>
+                    <a href="{{ url_for('routes.edit_fabricante', id=f.id) }}" class="btn btn-outline" style="padding:0.28rem 0.6rem; font-size:0.74rem; width:auto;">
+                        {{ icon('edit', 'icon-sm') }}
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- VERIFICACIONES / RECLAMACIONES -->
+        {% if my_claims %}
+        <div style="margin-top:1.1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <h3 style="margin:0; font-size:0.92rem; font-weight:700; color:var(--text-main); display:inline-flex; align-items:center; gap:0.35rem;">
+                    {{ icon('shield-check', 'icon-sm') }} Reclamaciones oficiales ({{ my_claims|length }})
+                </h3>
+                <a href="{{ url_for('routes.my_claims') }}" style="font-size:0.78rem; color:var(--color-primary); text-decoration:none; font-weight:600;">Ver todas →</a>
+            </div>
+            {% for c in my_claims %}
+            <div class="entity-sub-card" style="padding:0.7rem 0.9rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                    <div>
+                        <div style="font-size:0.72rem; color:var(--text-secondary); text-transform:uppercase;">{{ c.entity_type }}</div>
+                        <strong style="font-size:0.9rem; color:var(--text-main);">{{ c.entity_name }}</strong>
+                    </div>
+                    {% if c.status == 'PENDING' %}
+                        <span class="pill pill-amber" style="margin:0; font-size:0.72rem;">{{ icon('clock', 'icon-sm') }} En revisión</span>
+                    {% elif c.status == 'APPROVED' %}
+                        <span class="pill pill-green" style="margin:0; font-size:0.72rem;">{{ icon('badge-check', 'icon-sm') }} Oficial</span>
+                    {% else %}
+                        <span class="pill pill-red" style="margin:0; font-size:0.72rem;">Rechazada</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- PESTAÑA 3: PALADAR Y AJUSTES -->
+    <div id="tab-palate" class="tab-pane">
         <!-- Radio de Búsqueda -->
         <div class="pref-section" style="border-color: var(--border-color-active);">
             <h3 class="pref-title">{{ icon('map-pin', 'icon-sm') }} Radio de Búsqueda Cercana</h3>
-            <p style="color: var(--text-secondary); font-size: 0.82rem; margin: 0 0 0.8rem 0;">
-                Distancia máxima para sugerirte cervezas, locales y coincidencias silenciosas de tu radar.
+            <p style="color: var(--text-secondary); font-size: 0.8rem; margin: 0 0 0.75rem 0;">
+                Distancia máxima para sugerirte cervezas y coincidencias silenciosas de tu radar.
             </p>
             <div style="display: flex; align-items: center; gap: 1rem;">
                 <input type="range" id="max-distance-slider" min="1" max="50" step="1" value="{{ user.get('max_distance', 20)|int }}" style="flex: 1; margin:0; padding:0; border:none; background:transparent; box-shadow:none;" oninput="updateDistanceLabel(this.value)">
@@ -350,24 +624,19 @@
             </div>
         </div>
 
-        <div style="margin-bottom:0.8rem;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                <h3 style="margin:0; font-size:1.02rem; color:var(--color-primary); display:flex; align-items:center; gap:0.35rem;">
-                    {{ icon('sparkles', 'icon-sm') }} Afinidad por Estilos y Sabores
-                </h3>
-                <div style="display:flex; gap:0.7rem; font-size:0.76rem; color:var(--text-secondary);">
-                    <span style="display:inline-flex; align-items:center; gap:0.25rem;">{{ icon('heart', 'icon-sm') }} Me gusta</span>
-                    <span style="display:inline-flex; align-items:center; gap:0.25rem;">{{ icon('circle-off', 'icon-sm') }} Evitar</span>
-                </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+            <h3 style="margin:0; font-size:0.95rem; color:var(--color-primary); display:flex; align-items:center; gap:0.35rem;">
+                {{ icon('sparkles', 'icon-sm') }} Afinidad de Sabores (BJCP)
+            </h3>
+            <div style="display:flex; gap:0.6rem; font-size:0.74rem; color:var(--text-secondary);">
+                <span>{{ icon('heart', 'icon-sm') }} Me gusta</span>
+                <span>{{ icon('circle-off', 'icon-sm') }} Evitar</span>
             </div>
-            <p style="margin:0.25rem 0 0.8rem 0; font-size:0.8rem; color:var(--text-secondary);">
-                Toca una vez para marcar favorito, dos veces para descartar y tres para dejarlo neutro.
-            </p>
         </div>
 
-        <!-- Familias -->
+        <!-- Familias Cerveceras -->
         <div class="pref-section">
-            <h3 class="pref-title">Familias cerveceras</h3>
+            <h3 class="pref-title">Familias principales</h3>
             <div class="chip-container">
                 {% for f in families %}
                     {% set pref = user_prefs.get('FAMILY', {}).get(f.id, 'NEUTRAL') %}
@@ -382,19 +651,19 @@
             </div>
         </div>
 
-        <!-- Estilos -->
+        <!-- Estilos Desplegables -->
         <div class="pref-section">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
                 <h3 class="pref-title" style="margin:0;">Estilos específicos</h3>
-                <a href="{{ url_for('routes.styles_guide') }}" class="style-info-btn">
-                    {{ icon('book-open', 'icon-sm') }} Ver Guía BJCP
+                <a href="{{ url_for('routes.styles_guide') }}" style="font-size:0.76rem; color:var(--color-primary); text-decoration:none;">
+                    {{ icon('book-open', 'icon-sm') }} Guía BJCP
                 </a>
             </div>
             {% for f_id, styles in styles_by_family.items() %}
                 {% set fam_obj = (families | selectattr("id", "equalto", f_id) | first) %}
                 {% if fam_obj %}
                 <button type="button" class="accordion-btn" onclick="toggleAccordion('acc-{{ f_id }}')">
-                    <span style="display:inline-flex; align-items:center; gap:0.4rem;">{{ icon('hop', 'icon-sm') }} {{ fam_obj.name }}</span>
+                    <span style="display:inline-flex; align-items:center; gap:0.35rem;">{{ icon('hop', 'icon-sm') }} {{ fam_obj.name }}</span>
                     {{ icon('chevron-down', 'icon-sm') }}
                 </button>
                 <div class="accordion-content" id="acc-{{ f_id }}">
@@ -415,9 +684,9 @@
             {% endfor %}
         </div>
 
-        <!-- Tags -->
+        <!-- Notas y Sensaciones -->
         <div class="pref-section">
-            <h3 class="pref-title">Notas y sensaciones</h3>
+            <h3 class="pref-title">Notas de Cata</h3>
             <div class="chip-container">
                 {% for t in tags %}
                     {% set pref = user_prefs.get('TAG', {}).get(t.id, 'NEUTRAL') %}
@@ -426,202 +695,25 @@
                          data-id="{{ t.id }}"
                          data-state="{{ pref }}"
                          onclick="togglePreference(this)">
-                        {% if t.icon %}<span style="font-size:0.95em; margin-right:0.25rem;">{{ t.icon }}</span>{% endif %}{{ t.name }}
+                        {% if t.icon %}<span style="font-size:0.95em; margin-right:0.2rem;">{{ t.icon }}</span>{% endif %}{{ t.name }}
                     </div>
                 {% endfor %}
             </div>
         </div>
 
-        <button id="btn-save-prefs" class="btn" style="position: sticky; bottom: calc(var(--bottom-nav-height) + 15px); width: 100%; padding: 0.9rem; font-size: 0.95rem; z-index: 90;" onclick="saveAllPreferences()">
-            {{ icon('save', 'icon-sm') }} Guardar cambios de paladar
+        <button id="btn-save-prefs" class="btn" style="position: sticky; bottom: calc(var(--bottom-nav-height) + 12px); width: 100%; padding: 0.85rem; font-size: 0.9rem; z-index: 90;" onclick="saveAllPreferences()">
+            {{ icon('save', 'icon-sm') }} Guardar Paladar
         </button>
     </div>
 
-    <!-- PESTAÑA 2: MIS ENTIDADES -->
-    <div id="tab-entities" class="tab-pane">
-        <!-- BARES -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
-            <h3 style="margin:0; font-size:0.98rem; display:inline-flex; align-items:center; gap:0.35rem;">{{ icon('store', 'icon-sm') }} Locales ({{ my_venues|length }})</h3>
-            <a href="{{ url_for('routes.venue_new') }}" style="font-size:0.8rem; color:var(--color-primary); text-decoration:none; font-weight:600;">+ Añadir local</a>
-        </div>
-
-        {% if my_venues %}
-            {% for v in my_venues %}
-            <div class="entity-sub-card">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.5rem;">
-                    <div>
-                        <h4 style="margin:0 0 0.2rem 0; font-size:1.02rem;">
-                            <a href="{{ url_for('routes.venue_view', id=v.id) }}" style="color:var(--text-main); text-decoration:none;">{{ v.name }}</a>
-                        </h4>
-                        <p style="margin:0; font-size:0.8rem; color:var(--text-secondary); display:flex; align-items:center; gap:0.25rem;">
-                            {{ icon('map-pin', 'icon-sm') }} {{ v.address }}{% if v.city %}, {{ v.city }}{% endif %}
-                        </p>
-                    </div>
-                    {% if v.is_owner %}
-                        <span class="pill pill-green" style="margin:0;">{{ icon('badge-check', 'icon-sm') }} Verificado</span>
-                    {% else %}
-                        <span class="pill" style="margin:0;">Colaborador</span>
-                    {% endif %}
-                </div>
-
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:0.65rem; padding-top:0.6rem; border-top:1px solid var(--border-color); flex-wrap:wrap; gap:0.45rem;">
-                    <span style="font-size:0.8rem; color:var(--color-primary); font-weight:600; display:inline-flex; align-items:center; gap:0.3rem;">{{ icon('beer', 'icon-sm') }} {{ v.tap_count }} en pizarra</span>
-                    <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-                        <a href="{{ url_for('routes.venue_view', id=v.id) }}" class="btn btn-outline" style="padding:0.32rem 0.68rem; font-size:0.76rem; width:auto;">
-                            {% if not v.is_owner and not v.owner_user_id %}{{ icon('shield-check', 'icon-sm') }} Reclamar{% else %}Pizarra{% endif %}
-                        </a>
-                        {% if v.is_owner or user.role == 'ADMIN' %}
-                        <a href="{{ url_for('routes.venue_tv', id=v.id) }}" target="_blank" class="btn btn-outline" style="padding:0.32rem 0.65rem; font-size:0.76rem; width:auto;">{{ icon('tv', 'icon-sm') }} TV</a>
-                        <a href="{{ url_for('routes.venue_qr_poster', id=v.id) }}" target="_blank" class="btn btn-outline" style="padding:0.32rem 0.65rem; font-size:0.76rem; width:auto;">{{ icon('qr-code', 'icon-sm') }} QR</a>
-                        {% endif %}
-                        {% if v.is_owner or user.role == 'ADMIN' or not v.owner_user_id %}
-                        <a href="{{ url_for('routes.edit_venue', id=v.id) }}" class="btn btn-outline" style="padding:0.32rem 0.65rem; font-size:0.76rem; width:auto;">{{ icon('edit', 'icon-sm') }} Editar</a>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        {% else %}
-            <div class="empty-state-box">
-                <p style="margin:0; font-size:0.85rem; color:var(--text-secondary);">Aún no has registrado ni reclamado ningún establecimiento.</p>
-            </div>
-        {% endif %}
-
-        <!-- MARCAS -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin:1.3rem 0 0.6rem 0;">
-            <h3 style="margin:0; font-size:0.98rem; display:inline-flex; align-items:center; gap:0.35rem;">{{ icon('factory', 'icon-sm') }} Marcas / Cerveceras ({{ my_brands|length }})</h3>
-            <a href="{{ url_for('routes.fabricante_new') }}" style="font-size:0.8rem; color:var(--color-primary); text-decoration:none; font-weight:600;">+ Añadir marca</a>
-        </div>
-
-        {% if my_brands %}
-            {% for f in my_brands %}
-            <div class="entity-sub-card">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
-                    <div>
-                        <h4 style="margin:0 0 0.2rem 0; font-size:1.02rem;">
-                            <a href="{{ url_for('routes.fabricante_view', id=f.id) }}" style="color:var(--text-main); text-decoration:none;">{{ f.name }}</a>
-                        </h4>
-                        <p style="margin:0; font-size:0.8rem; color:var(--text-secondary);">{{ f.country or 'Origen no especificado' }} · {{ f.beer_count }} cervezas</p>
-                    </div>
-                    {% if f.is_owner %}
-                        <span class="pill pill-green" style="margin:0;">{{ icon('badge-check', 'icon-sm') }} Verificada</span>
-                    {% else %}
-                        <span class="pill" style="margin:0;">Colaborador</span>
-                    {% endif %}
-                </div>
-                <div style="display:flex; justify-content:flex-end; gap:0.4rem; margin-top:0.65rem; padding-top:0.6rem; border-top:1px solid var(--border-color);">
-                    <a href="{{ url_for('routes.fabricante_view', id=f.id) }}" class="btn btn-outline" style="padding:0.32rem 0.7rem; font-size:0.76rem; width:auto;">
-                        {% if not f.is_owner and not f.owner_user_id %}{{ icon('shield-check', 'icon-sm') }} Reclamar{% else %}Ver catálogo{% endif %}
-                    </a>
-                    {% if f.is_owner or user.role == 'ADMIN' or not f.owner_user_id %}
-                    <a href="{{ url_for('routes.edit_fabricante', id=f.id) }}" class="btn btn-outline" style="padding:0.32rem 0.7rem; font-size:0.76rem; width:auto;">{{ icon('edit', 'icon-sm') }} Editar</a>
-                    {% endif %}
-                </div>
-            </div>
-            {% endfor %}
-        {% else %}
-            <div class="empty-state-box">
-                <p style="margin:0; font-size:0.85rem; color:var(--text-secondary);">Aún no has registrado ni reclamado ninguna cervecera.</p>
-            </div>
-        {% endif %}
-
-        <!-- CERVEZAS -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin:1.3rem 0 0.6rem 0;">
-            <h3 style="margin:0; font-size:0.98rem; display:inline-flex; align-items:center; gap:0.35rem;">{{ icon('beer', 'icon-sm') }} Cervezas ({{ my_beers|length }})</h3>
-            <a href="{{ url_for('routes.beer_new') }}" style="font-size:0.8rem; color:var(--color-primary); text-decoration:none; font-weight:600;">+ Añadir cerveza</a>
-        </div>
-
-        {% if my_beers %}
-            {% for b in my_beers %}
-            <div class="entity-sub-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;">
-                    <div style="display:flex; align-items:center; gap:0.7rem; min-width:0;">
-                        <div class="card-img" style="width:42px; height:42px; border-radius:10px; flex-shrink:0; {% if b.image_url %}background-image:url('{{ b.image_url }}'); background-size:cover; background-position:center;{% endif %}">
-                            {% if not b.image_url %}{{ icon('beer', 'icon-sm') }}{% endif %}
-                        </div>
-                        <div style="min-width:0;">
-                            <h4 style="margin:0; font-size:0.95rem;">
-                                <a href="{{ url_for('routes.beer_view', id=b.id) }}" style="color:var(--text-main); text-decoration:none;">{{ b.name }}</a>
-                            </h4>
-                            <p style="margin:0.15rem 0 0; font-size:0.78rem; color:var(--text-secondary);">
-                                {{ b.brewery }}{% if b.style_name %} · {{ b.style_name }}{% endif %}
-                            </p>
-                        </div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:0.4rem; flex-shrink:0;">
-                        {% if b.is_owner %}
-                            <span class="pill pill-green" style="margin:0;">{{ icon('badge-check', 'icon-sm') }} Oficial</span>
-                        {% endif %}
-                        {% if b.is_owner or user.role == 'ADMIN' or not b.owner_user_id %}
-                        <a href="{{ url_for('routes.edit_beer', id=b.id) }}" class="btn btn-outline" style="padding:0.32rem 0.65rem; font-size:0.76rem; width:auto;" title="Editar">{{ icon('edit', 'icon-sm') }}</a>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        {% else %}
-            <div class="empty-state-box">
-                <p style="margin:0; font-size:0.85rem; color:var(--text-secondary);">No has añadido ni adoptado cervezas todavía.</p>
-            </div>
-        {% endif %}
-    </div>
-
-    <!-- PESTAÑA 3: VERIFICACIONES DE PROPIEDAD -->
-    <div id="tab-claims" class="tab-pane">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.9rem; gap:0.6rem;">
-            <div>
-                <h3 style="margin:0 0 0.2rem 0; font-size:1.02rem; color:var(--color-primary); display:flex; align-items:center; gap:0.35rem;">
-                    {{ icon('shield-check', 'icon-sm') }} Mis Verificaciones
-                </h3>
-                <p style="margin:0; font-size:0.8rem; color:var(--text-secondary);">Solicitudes de propiedad sobre marcas, locales y cervezas.</p>
-            </div>
-            <a href="{{ url_for('routes.my_claims') }}" class="btn btn-outline" style="width:auto; padding:0.4rem 0.85rem; font-size:0.8rem; flex-shrink:0;">
-                Panel completo →
-            </a>
-        </div>
-
-        {% if my_claims %}
-            {% for c in my_claims %}
-            <div class="entity-sub-card">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
-                    <div>
-                        <span class="pill" style="margin:0 0 0.3rem 0; font-size:0.7rem;">{{ c.entity_type|upper }} · {{ c.verification_method }}</span>
-                        <h4 style="margin:0; font-size:1rem;">
-                            <a href="{{ c.entity_url }}" style="color:var(--text-main); text-decoration:none;">{{ c.entity_name }}</a>
-                        </h4>
-                    </div>
-                    {% if c.status == 'PENDING' %}
-                        <a href="{{ url_for('routes.my_claims') }}" class="pill pill-amber" style="margin:0; text-decoration:none; font-weight:700;">
-                            {{ icon('clock', 'icon-sm') }} Completar →
-                        </a>
-                    {% elif c.status == 'APPROVED' %}
-                        <span class="pill pill-green" style="margin:0;">{{ icon('badge-check', 'icon-sm') }} Aprobada</span>
-                    {% else %}
-                        <span class="pill pill-red" style="margin:0;">{{ icon('x', 'icon-sm') }} Rechazada</span>
-                    {% endif %}
-                </div>
-                {% if c.resolution_note %}
-                <p style="margin:0.5rem 0 0; font-size:0.8rem; color:var(--text-secondary);">Nota: {{ c.resolution_note }}</p>
-                {% endif %}
-            </div>
-            {% endfor %}
-        {% else %}
-            <div class="empty-state-box">
-                <p style="margin:0; font-size:0.85rem; color:var(--text-secondary);">
-                    Si eres dueño de una marca o bar, abre su ficha y pulsa <strong>«Reclamar / Verificar»</strong> para desbloquear su gestión oficial.
-                </p>
-            </div>
-        {% endif %}
-    </div>
-
-    <!-- 4. CUENTA Y CIERRE DE SESIÓN -->
-    <div style="margin-top:2rem; padding-top:1.1rem; border-top:1px solid var(--border-color); display:flex; flex-direction:column; gap:0.6rem;">
+    <!-- CUENTA Y CIERRE DE SESIÓN -->
+    <div style="margin-top:1.8rem; padding-top:1rem; border-top:1px solid var(--border-color); display:flex; flex-direction:column; gap:0.55rem;">
         {% if user.role == 'ADMIN' %}
-        <a href="{{ url_for('routes.admin') }}" class="btn btn-outline" style="border-color:var(--status-err-border); color:var(--status-err-fg);">
+        <a href="{{ url_for('routes.admin') }}" class="btn btn-outline" style="border-color:var(--status-err-border); color:var(--status-err-fg); font-size:0.84rem; padding:0.6rem;">
             {{ icon('settings', 'icon-sm') }} Panel de Administración
         </a>
         {% endif %}
-        <a href="{{ url_for('routes.logout') }}" class="btn btn-outline" style="border-color:var(--border-color); color:var(--text-secondary);">
+        <a href="{{ url_for('routes.logout') }}" class="btn btn-outline" style="border-color:var(--border-color); color:var(--text-secondary); font-size:0.84rem; padding:0.6rem;">
             {{ icon('log-out', 'icon-sm') }} Cerrar Sesión
         </a>
     </div>
@@ -637,6 +729,22 @@
         if (btn) btn.classList.add('active');
 
         sessionStorage.setItem('activeProfileTab', tabId);
+    }
+
+    function filterPassportBeers(type, btn) {
+        document.querySelectorAll('.passport-filter-chip').forEach(c => c.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+
+        const rows = document.querySelectorAll('.passport-item-row');
+        rows.forEach(r => {
+            if (type === 'all') {
+                r.style.display = 'flex';
+            } else if (type === 'liked') {
+                r.style.display = r.getAttribute('data-liked') === '1' ? 'flex' : 'none';
+            } else if (type === 'radar') {
+                r.style.display = r.getAttribute('data-radar') === '1' ? 'flex' : 'none';
+            }
+        });
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -692,7 +800,8 @@
     function saveAllPreferences(silent) {
         const btn = document.getElementById('btn-save-prefs');
         const payload = collectPreferencesPayload();
-        const maxDistance = document.getElementById('max-distance-slider').value;
+        const slider = document.getElementById('max-distance-slider');
+        const maxDistance = slider ? slider.value : 20;
         const originalText = btn ? btn.innerHTML : '';
 
         if (!silent && btn) {
