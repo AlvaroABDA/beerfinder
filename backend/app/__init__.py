@@ -50,10 +50,15 @@ def create_app(test_config=None):
 
     db_url = os.environ.get('DATABASE_URL')
     if not db_url:
-        db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'beerfinder.db')
+        data_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data')
+        os.makedirs(data_dir, exist_ok=True)
+        db_path = os.path.join(data_dir, 'beerfinder.db')
         db_url = f"sqlite:///{db_path}"
     if db_url.startswith("postgres://"):
         db_url = db_url.replace("postgres://", "postgresql://", 1)
+
+    uploads_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'private_uploads', 'claims')
+    os.makedirs(uploads_dir, exist_ok=True)
 
     app.config['SQLALCHEMY_DATABASE_URI'] = db_url
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
