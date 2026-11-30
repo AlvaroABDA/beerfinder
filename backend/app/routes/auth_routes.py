@@ -382,3 +382,25 @@ def update_preference():
         return jsonify({'status': 'success'})
     return jsonify({'error': 'Invalid payload'}), 400
 
+
+@bp.route('/profile/delete-account', methods=['POST'])
+@auth.login_required
+def delete_own_account():
+    """Eliminación de cuenta por el propio usuario (requisito obligatorio Google Play y RGPD)."""
+    uid = session.get('user_id')
+    user = data_access.get_user_by_id(uid)
+    if not user:
+        auth.logout_user()
+        return redirect(url_for('routes.login'))
+
+    password = request.form.get('password') or ''
+    if user.get('password') and not auth.verify_password(user, password):
+        flash('Contraseña incorrecta. Por seguridad, no se ha podido eliminar la cuenta.', 'error')
+        return redirect(url_for('routes.profile'))
+
+    username = user.get('username') or 'Usuario'
+    data_access.delete_user_by_id(uid)
+    auth.logout_user()
+    flash(f'La cuenta de {username} y todos sus datos asociados han sido eliminados permanentemente.', 'info')
+    return redirect(url_for('routes.index'))
+

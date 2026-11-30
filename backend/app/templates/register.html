@@ -18,6 +18,11 @@
         <input type="password" name="password" minlength="6" required placeholder="Mínimo 6 caracteres">
 
         <button type="submit" class="btn">Crear cuenta</button>
+        <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:0.85rem; text-align:center; line-height:1.4;">
+            Al registrarte confirmas ser <strong>mayor de 18 años</strong> y aceptas nuestra 
+            <a href="{{ url_for('routes.privacy_policy') }}" style="color:var(--color-primary);">Política de Privacidad</a> y 
+            <a href="{{ url_for('routes.terms_of_service') }}" style="color:var(--color-primary);">Términos (+18)</a>.
+        </p>
     </form>
     <p style="margin-top: 1rem; font-size:0.9rem;">
         <a href="{{ url_for('routes.login') }}">¿Ya tienes cuenta? Inicia sesión</a>

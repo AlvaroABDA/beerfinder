@@ -740,6 +740,25 @@ def styles_guide():
     )
 
 
+@bp.route('/privacy')
+def privacy_policy():
+    """Política de Privacidad requerida por Google Play y RGPD."""
+    return render_template('privacy.html', title='Política de Privacidad')
+
+
+@bp.route('/terms')
+def terms_of_service():
+    """Términos de Servicio y Aviso Legal de Mayoría de Edad (+18)."""
+    return render_template('terms.html', title='Términos de Servicio y Aviso +18')
+
+
+@bp.route('/account-deletion')
+@bp.route('/delete-account-request')
+def account_deletion_info():
+    """Página pública de solicitud de eliminación de cuenta y datos exigida por Google Play."""
+    return render_template('account_deletion.html', title='Eliminación de Cuenta y Datos')
+
+
 
 
 # ==========================================
