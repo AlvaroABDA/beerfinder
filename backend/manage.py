@@ -85,6 +85,14 @@ def run_bootstrap():
         bootstrap_database()
         print("[OK] Bootstrap ejecutado correctamente.")
 
+def generate_vapid():
+    from app.services.push_notifications import get_or_create_vapid_keys
+    keys = get_or_create_vapid_keys()
+    print("\n=== CLAVES VAPID WEB PUSH (Secret Manager / .env) ===")
+    print(f"VAPID_PUBLIC_KEY={keys['public_key']}")
+    print("VAPID_PRIVATE_KEY=" + repr(keys['private_key']))
+    print("")
+
 def print_help():
     print("""
 Uso de manage.py:
@@ -93,6 +101,7 @@ Uso de manage.py:
   python manage.py reset-password <username_o_email> <nueva_contraseña>
   python manage.py create-admin <username> <email> <contraseña>
   python manage.py bootstrap
+  python manage.py generate-vapid
     """)
 
 if __name__ == '__main__':
@@ -112,6 +121,8 @@ if __name__ == '__main__':
         create_admin(args[1], args[2], args[3])
     elif cmd == 'bootstrap':
         run_bootstrap()
+    elif cmd == 'generate-vapid':
+        generate_vapid()
     else:
         print_help()
 

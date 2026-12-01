@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+        <h2 style="margin:0;">Política de Privacidad</h2>
+        <span style="font-size:0.75rem; color:var(--text-secondary);">Última actualización: 2026</span>
+    </div>
+
+    <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.6;">
+        En <strong>BeerMap / BeerFinder</strong> respetamos tu privacidad y protegemos tus datos personales conforme al Reglamento General de Protección de Datos (RGPD) y a las políticas de <strong>Google Play</strong>.
+    </p>
+
+    <h3 style="font-size:1rem; margin-top:1.3rem;">1. Datos que recopilamos</h3>
+    <ul style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6; padding-left:1.2rem;">
+        <li><strong>Datos de cuenta:</strong> nombre de usuario, correo electrónico y contraseña almacenada de forma cifrada (hash seguro).</li>
+        <li><strong>Preferencias de paladar y actividad:</strong> estilos, familias BJCP, etiquetas sensoriales, cervezas valoradas o guardadas en tu pasaporte/radar y tu radio máximo de búsqueda.</li>
+        <li><strong>Ubicación aproximada o precisa (opcional):</strong> únicamente cuando autorizas el acceso a tu geolocalización para mostrarte locales y cervezas cercanas en el mapa o recibir avisos del radar. No rastreamos tu ubicación en segundo plano de forma continua.</li>
+        <li><strong>Notificaciones Push (opcional):</strong> identificador técnico de suscripción Web Push (endpoint y claves VAPID) si activas alertas de catas o eventos cercanos.</li>
+        <li><strong>Verificación B2B (solo si reclamas una marca o local):</strong> correo corporativo, dominio web o documentación acreditativa subida voluntariamente, almacenada en almacenamiento privado restringido exclusivamente a revisión administrativa.</li>
+    </ul>
+
+    <h3 style="font-size:1rem; margin-top:1.2rem;">2. Finalidad del tratamiento</h3>
+    <ul style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6; padding-left:1.2rem;">
+        <li>Gestionar tu cuenta, autenticación y verificación de correo electrónico.</li>
+        <li>Calcular recomendaciones personalizadas de cervezas según tu paladar.</li>
+        <li>Mostrar disponibilidad en establecimientos cercanos y enviarte alertas si las activas.</li>
+        <li>Prevenir fraude y verificar la titularidad legítima de marcas y locales.</li>
+    </ul>
+
+    <h3 style="font-size:1rem; margin-top:1.2rem;">3. Cesión y venta de datos</h3>
+    <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6;">
+        <strong>No vendemos tus datos personales a terceros.</strong> Los datos solo se alojan en la infraestructura de base de datos, almacenamiento y envío de correo transaccional estrictamente necesaria para operar el servicio.
+    </p>
+
+    <h3 style="font-size:1rem; margin-top:1.2rem;">4. Conservación y eliminación de datos</h3>
+    <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6;">
+        Puedes eliminar tu cuenta y todos tus datos asociados en cualquier momento desde tu <a href="{{ url_for('routes.profile') }}" style="color:var(--color-primary);">Perfil</a> o siguiendo las instrucciones de nuestra página de <a href="{{ url_for('routes.account_deletion_info') }}" style="color:var(--color-primary);">Eliminación de Cuenta y Datos</a>.
+    </p>
+
+    <h3 style="font-size:1rem; margin-top:1.2rem;">5. Mayoría de edad (+18)</h3>
+    <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6;">
+        Esta plataforma está dirigida exclusivamente a personas mayores de 18 años (o la edad legal aplicable en su jurisdicción). No recopilamos intencionadamente datos de menores de edad.
+    </p>
+
+    <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--border-color); display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <a href="{{ url_for('routes.terms_of_service') }}" class="btn btn-outline" style="width:auto; font-size:0.82rem;">Ver Términos (+18)</a>
+        <a href="{{ url_for('routes.account_deletion_info') }}" class="btn btn-outline" style="width:auto; font-size:0.82rem;">Eliminar Cuenta</a>
+        <a href="{{ url_for('routes.index') }}" class="btn" style="width:auto; font-size:0.82rem;">Volver al inicio</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-top:0;">Eliminación de Cuenta y Datos</h2>
+    <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.6;">
+        En <strong>BeerMap / BeerFinder</strong> puedes eliminar tu cuenta de forma permanente e inmediata en cualquier momento, tanto desde la aplicación móvil como desde la web.
+    </p>
+
+    <h3 style="font-size:1rem; margin-top:1.2rem;">Cómo eliminar tu cuenta paso a paso</h3>
+    <ol style="font-size:0.86rem; color:var(--text-secondary); line-height:1.65; padding-left:1.25rem;">
+        <li>Inicia sesión con tu usuario y contraseña.</li>
+        <li>Accede a la pestaña <strong>Mi Perfil</strong> (<code>/profile</code>).</li>
+        <li>Desplázate hasta el final de la página y pulsa el botón <strong>Eliminar mi cuenta y datos</strong>.</li>
+        <li>Introduce tu contraseña actual para confirmar y pulsa <strong>Eliminar definitivamente</strong>.</li>
+    </ol>
+
+    <h3 style="font-size:1rem; margin-top:1.2rem;">¿Qué datos se eliminan?</h3>
+    <ul style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6; padding-left:1.2rem;">
+        <li><strong>Eliminación inmediata y permanente:</strong> tu usuario, correo electrónico, contraseña, preferencias de paladar, historial/pasaporte de cervezas, alertas del radar y suscripciones a notificaciones push.</li>
+        <li><strong>Aportaciones comunitarias:</strong> si diste de alta cervezas o locales públicos en el catálogo, las fichas públicas permanecen desvinculadas de tu cuenta para no romper el catálogo de la comunidad, salvo que proceda su retirada legal.</li>
+    </ul>
+
+    <div style="margin-top:1.4rem; padding:1rem; border-radius:var(--radius-card); background:var(--bg-panel-raised); border:1px solid var(--border-color); display:flex; gap:0.7rem; flex-wrap:wrap; align-items:center;">
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('routes.profile') }}#modal-delete-account" class="btn" style="width:auto; background:var(--color-red); border-color:var(--color-red); color:#fff;">Ir a Mi Perfil para eliminar cuenta</a>
+        {% else %}
+            <a href="{{ url_for('routes.login') }}" class="btn" style="width:auto;">Iniciar sesión para eliminar cuenta</a>
+        {% endif %}
+        <a href="{{ url_for('routes.privacy_policy') }}" class="btn btn-outline" style="width:auto;">Política de Privacidad</a>
+    </div>
+</div>
+{% endblock %}

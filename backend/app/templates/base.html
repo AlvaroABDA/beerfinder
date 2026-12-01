@@ -1873,5 +1873,47 @@
         window.location.href = "{{ url_for('routes.styles_guide') }}" + (styleId ? '#style-' + styleId : '');
     };
     </script>
+
+    {% if not session.get('user_id') and request.endpoint not in ('routes.privacy_policy', 'routes.terms_of_service', 'routes.account_deletion_info', 'routes.offline') %}
+    <!-- Control de Mayoría de Edad (+18) en primera visita -->
+    <div id="ageGateOverlay" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(10,12,18,0.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); align-items:center; justify-content:center; padding:1.25rem;">
+        <div style="background:var(--bg-panel); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.6rem 1.4rem; max-width:410px; width:100%; text-align:center; box-shadow:0 16px 40px rgba(0,0,0,0.6);">
+            <div style="width:52px; height:52px; margin:0 auto 0.85rem auto; border-radius:50%; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.4); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.15rem; color:var(--color-primary);">+18</div>
+            <h2 id="ageGateTitle" style="margin:0 0 0.55rem 0; font-size:1.2rem;">Verificación de edad</h2>
+            <p id="ageGateDesc" style="font-size:0.86rem; color:var(--text-secondary); line-height:1.55; margin:0 0 1.2rem 0;">
+                <strong>BeerMap</strong> contiene información sobre cervezas artesanales y locales. Para continuar debes confirmar que tienes <strong>18 años o más</strong> (o la edad legal en tu país).
+            </p>
+            <div id="ageGateActions" style="display:flex; flex-direction:column; gap:0.6rem;">
+                <button type="button" id="ageGateConfirmBtn" class="btn" style="width:100%; font-weight:700;">Soy mayor de 18 años — Entrar</button>
+                <button type="button" id="ageGateDenyBtn" class="btn btn-outline" style="width:100%; font-size:0.84rem; color:var(--text-secondary);">Soy menor de 18 años</button>
+            </div>
+            <div id="ageGateBlocked" style="display:none; padding:0.85rem; border-radius:var(--radius-button); background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:var(--status-err-fg); font-size:0.84rem; line-height:1.45;">
+                Lo sentimos. El acceso a BeerMap está restringido exclusivamente a personas mayores de 18 años.
+            </div>
+            <p style="font-size:0.74rem; color:var(--text-secondary); margin:1rem 0 0 0; line-height:1.4;">
+                Al entrar aceptas nuestros <a href="{{ url_for('routes.terms_of_service') }}" style="color:var(--color-primary);">Términos (+18)</a> y <a href="{{ url_for('routes.privacy_policy') }}" style="color:var(--color-primary);">Política de Privacidad</a>.
+            </p>
+        </div>
+    </div>
+    <script>
+    (function() {
+        var AGE_KEY = 'beermap_age_verified_v1';
+        try {
+            if (localStorage.getItem(AGE_KEY) === '1') return;
+        } catch (e) {}
+        var overlay = document.getElementById('ageGateOverlay');
+        if (!overlay) return;
+        overlay.style.display = 'flex';
+        document.getElementById('ageGateConfirmBtn').addEventListener('click', function() {
+            try { localStorage.setItem(AGE_KEY, '1'); } catch (e) {}
+            overlay.style.display = 'none';
+        });
+        document.getElementById('ageGateDenyBtn').addEventListener('click', function() {
+            document.getElementById('ageGateActions').style.display = 'none';
+            document.getElementById('ageGateBlocked').style.display = 'block';
+        });
+    })();
+    </script>
+    {% endif %}
 </body>
 </html>

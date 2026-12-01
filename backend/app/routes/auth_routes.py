@@ -79,7 +79,11 @@ def register():
         username = (request.form.get('username') or '').strip()
         email = (request.form.get('email') or '').strip().lower()
         password = request.form.get('password') or ''
+        confirm_adult = (request.form.get('confirm_adult') or '').strip().lower() in ('1', 'true', 'on', 'yes')
 
+        if not confirm_adult:
+            flash('Debes confirmar que eres mayor de 18 años y aceptar la Política de Privacidad y los Términos.', 'error')
+            return render_template('register.html', title='Registro'), 400
         if len(username) < 3:
             flash('El nombre de usuario debe tener al menos 3 caracteres.', 'error')
             return render_template('register.html', title='Registro')

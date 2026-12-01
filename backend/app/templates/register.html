@@ -17,12 +17,16 @@
         <label>Contraseña</label>
         <input type="password" name="password" minlength="6" required placeholder="Mínimo 6 caracteres">
 
+        <label style="display:flex; align-items:flex-start; gap:0.55rem; margin:0.9rem 0 1rem 0; font-size:0.82rem; font-weight:500; color:var(--text-secondary); line-height:1.45; cursor:pointer;">
+            <input type="checkbox" name="confirm_adult" value="1" required style="width:auto; margin:0.15rem 0 0 0; accent-color:var(--color-primary); flex-shrink:0;">
+            <span>
+                Confirmo que soy <strong>mayor de 18 años</strong> y acepto la 
+                <a href="{{ url_for('routes.privacy_policy') }}" style="color:var(--color-primary);">Política de Privacidad</a> y los 
+                <a href="{{ url_for('routes.terms_of_service') }}" style="color:var(--color-primary);">Términos (+18)</a>.
+            </span>
+        </label>
+
         <button type="submit" class="btn">Crear cuenta</button>
-        <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:0.85rem; text-align:center; line-height:1.4;">
-            Al registrarte confirmas ser <strong>mayor de 18 años</strong> y aceptas nuestra 
-            <a href="{{ url_for('routes.privacy_policy') }}" style="color:var(--color-primary);">Política de Privacidad</a> y 
-            <a href="{{ url_for('routes.terms_of_service') }}" style="color:var(--color-primary);">Términos (+18)</a>.
-        </p>
     </form>
     <p style="margin-top: 1rem; font-size:0.9rem;">
         <a href="{{ url_for('routes.login') }}">¿Ya tienes cuenta? Inicia sesión</a>

@@ -14,5 +14,12 @@
         <button type="submit" class="btn">Entrar</button>
     </form>
     <p style="margin-top: 1rem;"><a href="{{ url_for('routes.register') }}">¿No tienes cuenta? Regístrate</a></p>
+    <div style="display:flex; justify-content:center; align-items:center; gap:0.7rem; margin-top:1rem; padding-top:0.85rem; border-top:1px solid var(--border-color); font-size:0.75rem; flex-wrap:wrap;">
+        <a href="{{ url_for('routes.privacy_policy') }}" style="color:var(--text-secondary); text-decoration:none;">Privacidad</a>
+        <span style="color:var(--border-color);">·</span>
+        <a href="{{ url_for('routes.terms_of_service') }}" style="color:var(--text-secondary); text-decoration:none;">Términos (+18)</a>
+        <span style="color:var(--border-color);">·</span>
+        <a href="{{ url_for('routes.account_deletion_info') }}" style="color:var(--text-secondary); text-decoration:none;">Eliminar cuenta</a>
+    </div>
 </div>
 {% endblock %}

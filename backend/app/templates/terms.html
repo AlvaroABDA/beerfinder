@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+        <h2 style="margin:0;">Términos de Servicio y Aviso +18</h2>
+        <span style="font-size:0.75rem; color:var(--text-secondary);">Uso exclusivo adultos</span>
+    </div>
+
+    <div style="padding:0.85rem 1rem; border-radius:var(--radius-card); background:rgba(245, 158, 11, 0.12); border:1px solid rgba(245, 158, 11, 0.35); margin-bottom:1.1rem;">
+        <strong style="color:var(--color-primary);">Aviso de Mayoría de Edad (+18):</strong>
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin:0.35rem 0 0 0; line-height:1.5;">
+            BeerMap / BeerFinder muestra información sobre bebidas alcohólicas artesanales y establecimientos hosteleros. El acceso y registro están estrictamente reservados a personas mayores de 18 años (o la edad mínima legal para consumir alcohol en su país). Fomentamos un consumo responsable y moderado.
+        </p>
+    </div>
+
+    <h3 style="font-size:1rem; margin-top:1.1rem;">1. Aceptación de los términos</h3>
+    <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6;">
+        Al acceder o registrarte en BeerMap, declaras bajo tu responsabilidad que cumples con la edad legal mínima (+18) y aceptas estos Términos de Servicio y nuestra <a href="{{ url_for('routes.privacy_policy') }}" style="color:var(--color-primary);">Política de Privacidad</a>.
+    </p>
+
+    <h3 style="font-size:1rem; margin-top:1.1rem;">2. Contenido colaborativo y veracidad</h3>
+    <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6;">
+        Las fichas de cervezas, cerveceras, locales y pizarras de disponibilidad pueden ser aportadas por la comunidad o gestionadas por propietarios verificados. BeerMap no garantiza la disponibilidad instantánea en barra ni asume responsabilidad por cambios de stock o precios en los establecimientos.
+    </p>
+
+    <h3 style="font-size:1rem; margin-top:1.1rem;">3. Uso adecuado y reclamaciones B2B</h3>
+    <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6;">
+        Está prohibido suplantar la identidad de marcas o locales, subir contenido ilícito o abusar de las APIs del servicio. La verificación fraudulenta de entidades conlleva la suspensión inmediata de la cuenta.
+    </p>
+
+    <h3 style="font-size:1rem; margin-top:1.1rem;">4. Baja voluntaria</h3>
+    <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.6;">
+        Puedes cancelar tu cuenta en cualquier momento desde la sección <a href="{{ url_for('routes.account_deletion_info') }}" style="color:var(--color-primary);">Eliminación de Cuenta y Datos</a>.
+    </p>
+
+    <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--border-color); display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <a href="{{ url_for('routes.privacy_policy') }}" class="btn btn-outline" style="width:auto; font-size:0.82rem;">Política de Privacidad</a>
+        <a href="{{ url_for('routes.account_deletion_info') }}" class="btn btn-outline" style="width:auto; font-size:0.82rem;">Eliminar Cuenta</a>
+        <a href="{{ url_for('routes.index') }}" class="btn" style="width:auto; font-size:0.82rem;">Volver al inicio</a>
+    </div>
+</div>
+{% endblock %}
